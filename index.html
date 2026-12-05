@@ -559,6 +559,11 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
 
   // ---------- pools ----------
   const POOLS = new Map(DATA.pools.map((p) => [p.pool, p]));
+  // Hidden from the switcher and never opened, but KEPT in DATA: sync, export and import walk
+  // DATA.pools, and a pool missing from it would be dropped from the gist on the next sync.
+  // Operator passed the Technician exam (2026-12); delete an entry here to bring a pool back.
+  const HIDDEN = new Set(["technician-2026-2030"]);
+  const SHOWN = DATA.pools.filter((p) => !HIDDEN.has(p.pool));
   const MAXB = 6;
   const INTERVALS = [60e3, 10 * 60e3, 864e5, 3 * 864e5, 7 * 864e5, 21 * 864e5, 60 * 864e5];
   const KNOW = [0.35, 0.55, 0.72, 0.84, 0.91, 0.95, 0.97];
@@ -3296,7 +3301,9 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
 
   // ---------- pool chrome and switching ----------
   function buildPoolButtons() {
-    $("#pools").innerHTML = DATA.pools.map((p) =>
+    // One pool left: no switch to show. (Not `.hidden`: .pools sets display, which beats [hidden].)
+    $("#pools").style.display = SHOWN.length < 2 ? "none" : "";
+    $("#pools").innerHTML = SHOWN.map((p) =>
       '<button type="button" class="pool-btn" data-pool="' + p.pool + '" aria-pressed="false">' + esc(p.name) + "</button>").join("");
     $("#pools").addEventListener("click", (e) => { const b = e.target.closest("[data-pool]"); if (b) switchPool(b.dataset.pool); });
   }
@@ -3332,7 +3339,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     $("#ro-label").textContent = ex ? "Pass " + fmtDateShort(ex) : "Pass now";
   }
   async function switchPool(id) {
-    if (!POOLS.has(id) || (P && P.pool === id)) return;
+    if (!POOLS.has(id) || HIDDEN.has(id) || (P && P.pool === id)) return;
     listenPause();
     // Flush the outgoing pool's pending save first — pushRemote writes whatever `state` is.
     if (saveTimer) { clearTimeout(saveTimer); await pushRemote(); }
@@ -3375,7 +3382,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
 
   let startId = null;
   try { startId = localStorage.getItem(LS_POOL); } catch (e) { /* private mode */ }
-  P = POOLS.get(startId) || DATA.pools[0];
+  P = (!HIDDEN.has(startId) && POOLS.get(startId)) || SHOWN[0] || DATA.pools[0];
   indexPool(P);
   state = normalize(loadLocal());
   buildPoolButtons(); paintPoolChrome(); buildSelects(); applyPrefs(); updateReadout();
