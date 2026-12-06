@@ -1,7 +1,7 @@
 {
   "name": "Element 2 & 3 Drill",
   "short_name": "Element Drill",
-  "description": "Memorise the Technician and General question pools \u2014 works offline.",
+  "description": "Memorise the Technician, General and Extra question pools \u2014 works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
