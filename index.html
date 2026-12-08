@@ -472,6 +472,11 @@ label.btn { display: inline-flex; align-items: center; }
       <label for="scope">Studying</label>
       <select id="scope"></select>
       <label for="auto"><input type="checkbox" id="auto" checked> Auto-advance</label>
+      <label for="miss-ms">after a miss</label>
+      <select id="miss-ms" title="How long a wrong answer stays on screen before the next question">
+        <option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option>
+        <option value="8000">8 s</option><option value="12000">12 s</option><option value="0">wait for Next</option>
+      </select>
       <span class="meta" id="queue"></span>
     </div>
     <article class="card" id="drill-card"></article>
@@ -682,7 +687,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   // conflate two unrelated streaks. One entry per day, `{s: score, n: outOf}`, merged by the same
   // larger-value-per-key rule as every other day map, and the streak is DERIVED from which keys
   // exist — never stored.
-  const blank = (pid = P.pool) => ({ v: 2, pool: pid, updated: 0, cards: {}, stmt: {}, exams: [], exd: {}, exq: {}, exc: {}, game: blankGame(), prefs: { rate: 1, sayId: false, order: "weak", auto: true, exam: ((POOLS.get(pid) || {}).examDefault ?? "2027-01-07") } });
+  const blank = (pid = P.pool) => ({ v: 2, pool: pid, updated: 0, cards: {}, stmt: {}, exams: [], exd: {}, exq: {}, exc: {}, game: blankGame(), prefs: { rate: 1, sayId: false, order: "weak", auto: true, missMs: 3000, exam: ((POOLS.get(pid) || {}).examDefault ?? "2027-01-07") } });
   // Day-keyed exam results, junk-proofed the same way normGame() does its maps.
   function normExd(x) {
     const o = {};
@@ -1329,7 +1334,8 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     return best ? { item: best, kind: "Early review" } : null;
   }
   let drill = { item: null };
-  // Auto-advance: 1 s after a right answer, 3 s after a wrong one — long enough to see the correct
+  // Auto-advance: 1 s after a right answer, and after a wrong one the operator's choice (2–12 s, or
+  // wait for Next; default 3 s, pref `missMs`, operator 2026-12-08) — long enough to see the correct
   // answer marked, which is the moment that does the memorising. Enter or "Next" skips the wait.
   const auto = { timer: null, start: 0, ms: 0 };
   function cancelAuto() { if (auto.timer) clearTimeout(auto.timer); auto.timer = null; }
@@ -1378,7 +1384,10 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     const orig = drill.order[pos], ok = orig === drill.item.c;
     record(drill.item.id, ok);
     drill.answered = true; drill.choice = orig;
-    if (state.prefs.auto !== false) startAuto(ok ? 1000 : 3000);
+    if (state.prefs.auto !== false) {
+      const miss = missMs();
+      if (ok) startAuto(1000); else if (miss > 0) startAuto(miss);
+    }
     renderDrill();
   }
   $("#drill-card").addEventListener("click", (e) => {
@@ -1387,9 +1396,18 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     if (e.target.closest("#drill-next")) nextDrill();
   });
   $("#scope").addEventListener("change", nextDrill);
+  function missMs() {
+    const v = Number(state.prefs.missMs ?? 3000);
+    return Number.isFinite(v) && v >= 0 ? v : 3000;
+  }
+  $("#miss-ms").addEventListener("change", () => {
+    state.prefs.missMs = Number($("#miss-ms").value);
+    touch();
+  });
   $("#auto").addEventListener("change", () => {
     state.prefs.auto = $("#auto").checked;
     if (!state.prefs.auto) cancelAuto();
+    $("#miss-ms").disabled = !state.prefs.auto;
     touch(); renderDrill();
   });
 
@@ -3337,6 +3355,9 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     if (!$("#listen-rate").value) $("#listen-rate").value = "1";
     $("#listen-id").checked = !!state.prefs.sayId;
     $("#auto").checked = state.prefs.auto !== false;
+    $("#miss-ms").value = String(missMs());
+    if (!$("#miss-ms").value) $("#miss-ms").value = "3000";
+    $("#miss-ms").disabled = state.prefs.auto === false;
     // ⚠ The header read "Pass now" while the figure underneath was already a forecast for exam day.
     const ex = (state.prefs && state.prefs.exam) || "";
     $("#ro-label").textContent = ex ? "Pass " + fmtDateShort(ex) : "Pass now";
