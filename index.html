@@ -1711,7 +1711,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     // No Premium voice installed: say where to get one (iOS; other systems simply lack the menu path).
     const best = all.reduce((m, v) => Math.max(m, vq(v)), 0);
     hint.hidden = best >= 3 || !all.length;
-    hint.textContent = "For a more natural voice on an iPhone: Settings → Accessibility → Spoken Content → Voices → English → download a Premium voice (e.g. Zoe), then reopen this app.";
+    hint.textContent = "For a more natural voice on an iPhone: Settings → Accessibility → Read & Speak (iOS 26 and later; “Spoken Content” before) → Voices → English → Zoe → download Zoe (Premium), then close and reopen this app.";
   }
   if (synth) { pickVoice(); if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice); else synth.onvoiceschanged = pickVoice; }
   const listen = { playing: false, queue: [], i: 0, token: 0, stage: "q" };
