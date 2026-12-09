@@ -537,7 +537,6 @@ label.btn { display: inline-flex; align-items: center; }
       <select id="listen-voice" title="Voices installed on this device; Premium ones sound the most natural"></select>
       <button type="button" class="btn ghost" id="listen-try">Try</button>
     </div>
-    <p class="hint" id="listen-voice-hint" hidden></p>
     <article class="card" id="listen-card"></article>
     <div class="listen-ctl">
       <button type="button" class="btn ghost" id="listen-back">Back</button>
@@ -1695,7 +1694,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     renderVoiceMenu(all, want);
   }
   function renderVoiceMenu(all, want) {
-    const sel = $("#listen-voice"), hint = $("#listen-voice-hint");
+    const sel = $("#listen-voice");
     if (!sel) return;
     const tier = ["", "Standard", "Enhanced", "Premium"];
     const label = (v) => vBase(v) + " · " + v.lang.replace("_", "-") + (v.localService ? "" : " · needs signal");
@@ -1708,10 +1707,8 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     sel.innerHTML = h;
     sel.value = want && all.some((v) => v.voiceURI === want) ? want : "";
     sel.disabled = !all.length;
-    // No Premium voice installed: say where to get one (iOS; other systems simply lack the menu path).
-    const best = all.reduce((m, v) => Math.max(m, vq(v)), 0);
-    hint.hidden = best >= 3 || !all.length;
-    hint.textContent = "For a more natural voice on an iPhone: Settings → Accessibility → Read & Speak (iOS 26 and later; “Spoken Content” before) → Voices → English → Zoe → download Zoe (Premium), then close and reopen this app.";
+    // ⚠ No "download a Premium voice" hint: iOS (and Safari on the Mac) does NOT give web pages the
+    // downloaded Premium/Enhanced voices, only the built-in ones (operator found Zoe missing, 2026-12-08).
   }
   if (synth) { pickVoice(); if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice); else synth.onvoiceschanged = pickVoice; }
   const listen = { playing: false, queue: [], i: 0, token: 0, stage: "q" };
