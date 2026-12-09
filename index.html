@@ -533,7 +533,11 @@ label.btn { display: inline-flex; align-items: center; }
         <option value="1.45">Fast</option>
       </select>
       <label for="listen-id"><input type="checkbox" id="listen-id"> Read the question ID</label>
+      <label for="listen-voice">Voice</label>
+      <select id="listen-voice" title="Voices installed on this device; Premium ones sound the most natural"></select>
+      <button type="button" class="btn ghost" id="listen-try">Try</button>
     </div>
+    <p class="hint" id="listen-voice-hint" hidden></p>
     <article class="card" id="listen-card"></article>
     <div class="listen-ctl">
       <button type="button" class="btn ghost" id="listen-back">Back</button>
@@ -1668,14 +1672,46 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   // ---------- listen ----------
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
   let voice = null;
-  function pickVoice() {
-    if (!synth) return;
-    const all = synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
+  // The chosen voice is per DEVICE (voices differ between phone and desktop), so it lives in this
+  // device's localStorage, not in the synced prefs. "" = automatic.
+  const LS_VOICE = "element-drill.listen-voice";
+  // Quality: 3 Premium, 2 Enhanced/neural, 1 everything else. ⚠ iOS may put the tier only in the
+  // hidden voiceURI (com.apple.voice.premium.en-US.Zoe) and leave the name plain "Zoe", so read both.
+  const vq = (v) => { const s = v.name + " " + v.voiceURI; return /premium/i.test(s) ? 3 : /enhanced|natural|neural/i.test(s) ? 2 : 1; };
+  const vBase = (v) => v.name.replace(/\s*\((premium|enhanced)\)\s*/i, "").trim();
+  function enVoices() { return synth ? synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang)) : []; }
+  function autoVoice(all) {
     // ⚠ Prefer voices stored ON THE DEVICE. Chrome's "Google …" voices are network voices: with no
     // signal they fail, and the reader skips every sentence in silence.
     const onDevice = all.filter((v) => v.localService);
-    const vs = onDevice.length ? onDevice : all;
-    voice = vs.find((v) => /natural|neural|premium|enhanced/i.test(v.name)) || vs.find((v) => /samantha|aria|jenny|daniel|karen/i.test(v.name)) || vs.find((v) => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+    const vs = (onDevice.length ? onDevice : all).slice().sort((a, b) => vq(b) - vq(a));
+    // Operator 2026-12-08: the iPhone's Premium Zoe is the preferred voice when installed.
+    return vs.find((v) => vq(v) === 3 && /^zoe$/i.test(vBase(v))) || vs.find((v) => vq(v) === vq(vs[0] || v) && /ava|samantha|aria|jenny|evan|daniel|karen/i.test(v.name)) || vs[0] || null;
+  }
+  function pickVoice() {
+    if (!synth) return;
+    const all = enVoices(), want = ls.get(LS_VOICE) || "";
+    voice = (want && all.find((v) => v.voiceURI === want)) || autoVoice(all);
+    renderVoiceMenu(all, want);
+  }
+  function renderVoiceMenu(all, want) {
+    const sel = $("#listen-voice"), hint = $("#listen-voice-hint");
+    if (!sel) return;
+    const tier = ["", "Standard", "Enhanced", "Premium"];
+    const label = (v) => vBase(v) + " · " + v.lang.replace("_", "-") + (v.localService ? "" : " · needs signal");
+    const auto = autoVoice(all);
+    let h = '<option value="">Automatic' + (auto ? " (" + esc(vBase(auto)) + (vq(auto) > 1 ? " " + tier[vq(auto)] : "") + ")" : "") + "</option>";
+    for (const q of [3, 2, 1]) {
+      const g = all.filter((v) => vq(v) === q).sort((a, b) => vBase(a).localeCompare(vBase(b)));
+      if (g.length) h += '<optgroup label="' + tier[q] + '">' + g.map((v) => '<option value="' + esc(v.voiceURI) + '">' + esc(label(v)) + "</option>").join("") + "</optgroup>";
+    }
+    sel.innerHTML = h;
+    sel.value = want && all.some((v) => v.voiceURI === want) ? want : "";
+    sel.disabled = !all.length;
+    // No Premium voice installed: say where to get one (iOS; other systems simply lack the menu path).
+    const best = all.reduce((m, v) => Math.max(m, vq(v)), 0);
+    hint.hidden = best >= 3 || !all.length;
+    hint.textContent = "For a more natural voice on an iPhone: Settings → Accessibility → Spoken Content → Voices → English → download a Premium voice (e.g. Zoe), then reopen this app.";
   }
   if (synth) { pickVoice(); if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice); else synth.onvoiceschanged = pickVoice; }
   const listen = { playing: false, queue: [], i: 0, token: 0, stage: "q" };
@@ -1767,6 +1803,16 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   $("#listen-order").addEventListener("change", () => { state.prefs.order = $("#listen-order").value; listenPause(); listen.i = 0; buildListenQueue(); renderListen(); touch(); });
   $("#listen-rate").addEventListener("change", () => { state.prefs.rate = +$("#listen-rate").value; touch(); });
   $("#listen-id").addEventListener("change", () => { state.prefs.sayId = $("#listen-id").checked; touch(); });
+  $("#listen-voice").addEventListener("change", () => { ls.set(LS_VOICE, $("#listen-voice").value || null); pickVoice(); });
+  $("#listen-try").addEventListener("click", () => {
+    if (!synth) return;
+    if (listen.playing) listenPause();
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance("This is " + (voice ? vBase(voice) : "the default voice") + ". What is the maximum transmitting power for an amateur station?");
+    u.rate = state.prefs.rate || 1;
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-US";
+    synth.speak(u);
+  });
 
   // ---------- progress ----------
   function renderProgress() {
