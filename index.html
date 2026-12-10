@@ -516,7 +516,7 @@ label.btn { display: inline-flex; align-items: center; }
   <section class="view" id="v-listen" hidden>
     <div>
       <h2 class="vh">Listen</h2>
-      <p class="lede">Each question read aloud, then only its correct answer — no wrong choices to remember by mistake. Keep this tab open with the screen on; phones stop speech when the screen locks.</p>
+      <p class="lede">Each question read aloud, then only its correct answer — no wrong choices to remember by mistake. The Heart voice downloads each question the first time it is played and keeps it for offline use; other voices are the device's own. Keep this tab open with the screen on.</p>
     </div>
     <div class="controls">
       <label for="listen-order">Order</label>
@@ -534,7 +534,7 @@ label.btn { display: inline-flex; align-items: center; }
       </select>
       <label for="listen-id"><input type="checkbox" id="listen-id"> Read the question ID</label>
       <label for="listen-voice">Voice</label>
-      <select id="listen-voice" title="Voices installed on this device; Premium ones sound the most natural"></select>
+      <select id="listen-voice" title="Heart is a natural recorded voice; the others are installed on this device"></select>
       <button type="button" class="btn ghost" id="listen-try">Try</button>
     </div>
     <article class="card" id="listen-card"></article>
@@ -1688,10 +1688,10 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     return vs.find((v) => vq(v) === 3 && /^zoe$/i.test(vBase(v))) || vs.find((v) => vq(v) === vq(vs[0] || v) && /ava|samantha|aria|jenny|evan|daniel|karen/i.test(v.name)) || vs[0] || null;
   }
   function pickVoice() {
-    if (!synth) return;
+    if (!synth) { renderVoiceMenu([], ls.get(LS_VOICE) || ""); return; }
     const all = enVoices(), want = ls.get(LS_VOICE) || "";
     voice = (want && all.find((v) => v.voiceURI === want)) || autoVoice(all);
-    renderVoiceMenu(all, want);
+    renderVoiceMenu(all, want === "auto" ? "" : want);
   }
   function renderVoiceMenu(all, want) {
     const sel = $("#listen-voice");
@@ -1699,17 +1699,44 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     const tier = ["", "Standard", "Enhanced", "Premium"];
     const label = (v) => vBase(v) + " · " + v.lang.replace("_", "-") + (v.localService ? "" : " · needs signal");
     const auto = autoVoice(all);
-    let h = '<option value="">Automatic' + (auto ? " (" + esc(vBase(auto)) + (vq(auto) > 1 ? " " + tier[vq(auto)] : "") + ")" : "") + "</option>";
+    let h = (clips ? '<option value="heart">Heart · natural voice</option>' : "") + '<option value="">' + (clips ? "Device voice: automatic" : "Automatic") + (auto ? " (" + esc(vBase(auto)) + (vq(auto) > 1 ? " " + tier[vq(auto)] : "") + ")" : "") + "</option>";
     for (const q of [3, 2, 1]) {
       const g = all.filter((v) => vq(v) === q).sort((a, b) => vBase(a).localeCompare(vBase(b)));
       if (g.length) h += '<optgroup label="' + tier[q] + '">' + g.map((v) => '<option value="' + esc(v.voiceURI) + '">' + esc(label(v)) + "</option>").join("") + "</optgroup>";
     }
     sel.innerHTML = h;
-    sel.value = want && all.some((v) => v.voiceURI === want) ? want : "";
-    sel.disabled = !all.length;
+    sel.value = clipMode() ? "heart" : want && all.some((v) => v.voiceURI === want) ? want : "";
+    sel.disabled = !all.length && !clips;
     // ⚠ No "download a Premium voice" hint: iOS (and Safari on the Mac) does NOT give web pages the
     // downloaded Premium/Enhanced voices, only the built-in ones (operator found Zoe missing, 2026-12-08).
   }
+  // ---- Heart: pre-rendered clips (operator 2026-12-09), audio/heart/ beside the offline app ----
+  // index.json maps id -> {i, q, a} file names; built by build_listen_audio.py, copied in by
+  // build_site.py. Absent (the claude.ai artifact, an old build): no Heart option, device speech only.
+  // Chosen by default when present; "auto" stored = the user picked the device's Automatic.
+  const CLIP_DIR = "audio/heart/";
+  let clips = null;
+  const clipMode = () => !!clips && (ls.get(LS_VOICE) || "heart") === "heart";
+  if (typeof fetch === "function" && location.protocol.startsWith("http")) {
+    fetch(CLIP_DIR + "index.json").then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (j && j.clips) { clips = j.clips; pickVoice(); renderListenCtl(); }
+    }).catch(() => {});
+  }
+  const player = typeof Audio === "function" ? new Audio() : null;
+  // A 0.05 s silent WAV, played inside the Play tap: iOS lets an element play later (after a fetch,
+  // from a timer) only if it was first played from a user gesture.
+  const SILENCE = (() => { const n = 1200, b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 24000, true); v.setUint32(28, 48000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    let bin = ""; b.forEach((x) => bin += String.fromCharCode(x)); return "data:audio/wav;base64," + btoa(bin); })();
+  function unlockPlayer() { if (!player) return; try { player.src = SILENCE; const pr = player.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* not fatal */ } }
+  const clipBlob = {};   // file -> Promise<objectURL>; the service worker keeps the bytes offline
+  function getClip(f) {
+    if (!clipBlob[f]) clipBlob[f] = fetch(CLIP_DIR + f).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then((b) => URL.createObjectURL(b)).catch((e) => { delete clipBlob[f]; throw e; });
+    return clipBlob[f];
+  }
+  function prefetchItem(it) { const c = it && clips && clips[it.id]; if (c) ["i", "q", "a"].forEach((k) => getClip(c[k]).catch(() => {})); }
   if (synth) { pickVoice(); if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice); else synth.onvoiceschanged = pickVoice; }
   const listen = { playing: false, queue: [], i: 0, token: 0, stage: "q" };
   let lock = null;
@@ -1739,7 +1766,23 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       if (k >= parts.length) { if (done) done(); return; }
       const p = parts[k++];
       if (typeof p === "function") { p(); step(); return; }
+      if (typeof p === "object" && p.clip) {
+        // A Heart clip; if it can't be had (offline and never played), the device reads the same text.
+        let fell = false;
+        const fallback = () => { if (fell || tok !== listen.token) return; fell = true; if (synth) parts.splice(k, 0, ...p.text); if (!listen.clipNote) { listen.clipNote = true; $("#listen-status").textContent = "Heart isn't downloaded for this question; using the device voice."; } step(); };
+        getClip(p.clip).then((url) => {
+          if (tok !== listen.token || !listen.playing) return;
+          player.onended = () => { if (tok === listen.token) step(); };
+          player.onerror = fallback;
+          player.src = url;
+          player.defaultPlaybackRate = player.playbackRate = state.prefs.rate || 1;
+          if ("preservesPitch" in player) player.preservesPitch = true;
+          const pr = player.play(); if (pr && pr.catch) pr.catch(fallback);
+        }, fallback);
+        return;
+      }
       if (typeof p === "object") { setTimeout(step, p.pause / (state.prefs.rate || 1)); return; }
+      if (!synth) { step(); return; }
       const u = new SpeechSynthesisUtterance(p);
       u.rate = state.prefs.rate || 1;
       if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-US";
@@ -1752,34 +1795,44 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     const it = listen.queue[listen.i];
     if (!it) { listenPause(); listen.i = 0; $("#listen-status").textContent = "End of the list. Press Play to start again."; renderListen(); return; }
     listen.stage = "q"; renderListen();
-    const parts = [];
+    const parts = [], c = clipMode() && clips[it.id];
+    if (c) {
+      prefetchItem(listen.queue[listen.i + 1]);
+      if (state.prefs.sayId) parts.push({ clip: c.i, text: [it.id.split("").join(" ") + "."] }, { pause: 300 });
+      parts.push({ clip: c.q, text: sentences(say(it.text)) }, { pause: 900 }, () => { listen.stage = "a"; renderListen(); },
+        { clip: c.a, text: ["Answer."].concat(sentences(say(it.answers[it.c]))) }, { pause: 1500 });
+    } else {
     if (state.prefs.sayId) parts.push(it.id.split("").join(" ") + ".", { pause: 300 });
     parts.push(...sentences(say(it.text)), { pause: 900 }, () => { listen.stage = "a"; renderListen(); }, "Answer.", { pause: 200 },
       ...sentences(say(it.answers[it.c])), { pause: 1500 });
+    }
     speakSeq(parts, () => { listen.i++; speakItem(); });
   }
   function listenPlay() {
-    if (!synth) return;
+    if (!synth && !clipMode()) return;
     if (!listen.queue.length) buildListenQueue();
     if (!listen.queue.length) { $("#listen-status").textContent = "Nothing to read in this order yet."; return; }
-    listen.playing = true; synth.cancel(); if (synth.paused) synth.resume();
+    if (clipMode()) unlockPlayer();
+    listen.playing = true; listen.clipNote = false; if (synth) { synth.cancel(); if (synth.paused) synth.resume(); }
     wake(); speakItem(); renderListenCtl();
   }
   function listenPause() {
     if (!listen.playing) return;
     listen.playing = false; listen.token++;
     if (synth) synth.cancel();
+    if (player) player.pause();
     unwake(); renderListenCtl();
   }
   function listenJump(d) {
     listen.i = Math.max(0, Math.min(listen.queue.length - 1, listen.i + d));
-    listen.token++; if (synth) synth.cancel();
+    listen.token++; if (synth) synth.cancel(); if (player) player.pause();
     if (listen.playing) speakItem(); else { listen.stage = "q"; renderListen(); }
   }
   function renderListenCtl() {
     $("#listen-play").textContent = listen.playing ? "Pause" : "Play";
     const it = listen.queue[listen.i];
-    if (!synth) { $("#listen-status").textContent = "This browser can't read aloud. Chrome, Edge and Safari can."; $("#listen-play").disabled = true; return; }
+    $("#listen-play").disabled = !synth && !clipMode();
+    if (!synth && !clipMode()) { $("#listen-status").textContent = "This browser can't read aloud. Chrome, Edge and Safari can."; return; }
     if (it) $("#listen-status").textContent = (listen.playing ? "Reading " : "Ready: ") + it.id + " · " + (listen.i + 1) + " of " + listen.queue.length;
   }
   function renderListen() {
@@ -1800,10 +1853,18 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   $("#listen-order").addEventListener("change", () => { state.prefs.order = $("#listen-order").value; listenPause(); listen.i = 0; buildListenQueue(); renderListen(); touch(); });
   $("#listen-rate").addEventListener("change", () => { state.prefs.rate = +$("#listen-rate").value; touch(); });
   $("#listen-id").addEventListener("change", () => { state.prefs.sayId = $("#listen-id").checked; touch(); });
-  $("#listen-voice").addEventListener("change", () => { ls.set(LS_VOICE, $("#listen-voice").value || null); pickVoice(); });
+  $("#listen-voice").addEventListener("change", () => { ls.set(LS_VOICE, $("#listen-voice").value || "auto"); pickVoice(); });
   $("#listen-try").addEventListener("click", () => {
-    if (!synth) return;
     if (listen.playing) listenPause();
+    if (clipMode()) {   // the current question (or the first) in Heart
+      const it = listen.queue[listen.i] || ORDER[0], c = it && clips[it.id];
+      if (!c || !player) return;
+      unlockPlayer();
+      getClip(c.q).then((url) => { player.onended = player.onerror = null; player.src = url; player.defaultPlaybackRate = player.playbackRate = state.prefs.rate || 1; const pr = player.play(); if (pr && pr.catch) pr.catch(() => {}); },
+        () => { $("#listen-status").textContent = "Heart needs a connection the first time each question is played."; });
+      return;
+    }
+    if (!synth) return;
     synth.cancel();
     const u = new SpeechSynthesisUtterance("This is " + (voice ? vBase(voice) : "the default voice") + ". What is the maximum transmitting power for an amateur station?");
     u.rate = state.prefs.rate || 1;
