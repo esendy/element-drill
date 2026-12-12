@@ -509,6 +509,8 @@ label.btn { display: inline-flex; align-items: center; }
       <select id="cram-sub"></select>
       <label for="cram-hide"><input type="checkbox" id="cram-hide"> Hide answers</label>
       <label for="cram-weak"><input type="checkbox" id="cram-weak"> Weak only</label>
+      <label for="cram-shuf"><input type="checkbox" id="cram-shuf"> Shuffle</label>
+      <button type="button" class="btn ghost" id="cram-reshuf" hidden>Reshuffle</button>
     </div>
     <div id="cram-list"></div>
   </section>
@@ -523,6 +525,7 @@ label.btn { display: inline-flex; align-items: center; }
       <select id="listen-order">
         <option value="weak">Weakest first</option>
         <option value="pool">Pool order</option>
+        <option value="random">Shuffled</option>
         <option value="misses">Questions I've missed</option>
       </select>
       <label for="listen-rate">Speed</label>
@@ -1643,20 +1646,34 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   });
 
   // ---------- cram sheet ----------
+  // Shuffle (operator 2026-12-12): one list in random order with no group headings, so "All
+  // subelements" mixes every subelement together. The order is kept until the selection, the pool
+  // or Reshuffle changes it, so ticking Hide answers or Weak only does not deal a new one.
+  let cramShuf = null;
+  function cramRow(it, hide) {
+    const q = it.cue ? markSpans(it.text, [it.cue], '<mark class="cue">', "</mark>") : esc(it.text);
+    const a = it.keys && it.keys.length ? markSpans(it.answers[it.c], it.keys, '<b class="key">', "</b>") : esc(it.answers[it.c]);
+    return '<div class="crow"><span class="qid">' + it.id + '</span><div><p class="q">' + q + "</p>" +
+      (hide ? '<button type="button" class="reveal">Show answer</button><p class="a" hidden>' + a + "</p>" : '<p class="a">' + a + "</p>") + "</div></div>";
+  }
   function renderCram() {
-    const sub = $("#cram-sub").value, hide = $("#cram-hide").checked, weak = $("#cram-weak").checked;
+    const sub = $("#cram-sub").value, hide = $("#cram-hide").checked, weak = $("#cram-weak").checked, shuf = $("#cram-shuf").checked;
+    $("#cram-reshuf").hidden = !shuf;
     let h = "";
+    if (shuf) {
+      const key = P.pool + "|" + sub;
+      if (!cramShuf || cramShuf.key !== key) cramShuf = { key, items: shuffle(GROUPS.filter((g) => sub === "all" || g.sub === sub).flatMap((g) => byGroup.get(g.id))) };
+      const items = cramShuf.items.filter((it) => !weak || pOf(it.id) < WEAK_P);
+      if (items.length) h = '<section class="cram-group"><h3>Shuffled · ' + items.length + " questions</h3>" + items.map((it) => cramRow(it, hide)).join("") + "</section>";
+      $("#cram-list").innerHTML = h || '<p class="empty">Nothing weak here — every question in this selection is at memory level 3 or higher.</p>';
+      return;
+    }
     for (const g of GROUPS) {
       if (sub !== "all" && g.sub !== sub) continue;
       const items = byGroup.get(g.id).filter((it) => !weak || pOf(it.id) < WEAK_P);
       if (!items.length) continue;
       h += '<section class="cram-group"><h3>' + g.id + " · " + esc(g.title) + "</h3>";
-      for (const it of items) {
-        const q = it.cue ? markSpans(it.text, [it.cue], '<mark class="cue">', "</mark>") : esc(it.text);
-        const a = it.keys && it.keys.length ? markSpans(it.answers[it.c], it.keys, '<b class="key">', "</b>") : esc(it.answers[it.c]);
-        h += '<div class="crow"><span class="qid">' + it.id + '</span><div><p class="q">' + q + "</p>" +
-          (hide ? '<button type="button" class="reveal">Show answer</button><p class="a" hidden>' + a + "</p>" : '<p class="a">' + a + "</p>") + "</div></div>";
-      }
+      for (const it of items) h += cramRow(it, hide);
       h += "</section>";
     }
     $("#cram-list").innerHTML = h || '<p class="empty">Nothing weak here — every question in this selection is at memory level 3 or higher.</p>';
@@ -1667,6 +1684,8 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     b.hidden = true; b.nextElementSibling.hidden = false;
   });
   ["#cram-sub", "#cram-hide", "#cram-weak"].forEach((s) => $(s).addEventListener("change", renderCram));
+  $("#cram-shuf").addEventListener("change", () => { cramShuf = null; renderCram(); window.scrollTo(0, 0); });
+  $("#cram-reshuf").addEventListener("click", () => { cramShuf = null; renderCram(); window.scrollTo(0, 0); });
 
   // ---------- listen ----------
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
@@ -1742,11 +1761,19 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   let lock = null;
   async function wake() { try { if ("wakeLock" in navigator) lock = await navigator.wakeLock.request("screen"); } catch (e) { lock = null; } }
   function unwake() { try { if (lock) lock.release(); } catch (e) { /* already released */ } lock = null; }
+  // Shuffled (operator 2026-12-12): every question in the pool, all subelements mixed. The order
+  // is kept while it plays and across tab switches (this runs on each visit), and a new one is
+  // dealt when Shuffled is picked again, the pool changes, or the list reaches its end.
   function buildListenQueue() {
     const o = $("#listen-order").value;
     let list = ORDER.slice();
+    if (o === "random") {
+      const key = P.pool + "|" + ORDER.length;
+      if (!listen.shuf || listen.shuf.key !== key) listen.shuf = { key, items: shuffle(list) };
+      list = listen.shuf.items.slice();
+    }
     if (o === "misses") list = list.filter((it) => state.cards[it.id] && state.cards[it.id].w > 0);
-    if (o !== "pool") list.sort((a, b) => pOf(a.id) - pOf(b.id));
+    if (o !== "pool" && o !== "random") list.sort((a, b) => pOf(a.id) - pOf(b.id));
     listen.queue = list; listen.i = Math.min(listen.i, Math.max(0, list.length - 1));
   }
   function say(t) {
@@ -1793,7 +1820,11 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   }
   function speakItem() {
     const it = listen.queue[listen.i];
-    if (!it) { listenPause(); listen.i = 0; $("#listen-status").textContent = "End of the list. Press Play to start again."; renderListen(); return; }
+    if (!it) {
+      listenPause(); listen.i = 0;
+      if ($("#listen-order").value === "random") { listen.shuf = null; buildListenQueue(); }
+      $("#listen-status").textContent = "End of the list. Press Play to start again."; renderListen(); return;
+    }
     listen.stage = "q"; renderListen();
     const parts = [], c = clipMode() && clips[it.id];
     if (c) {
@@ -1850,7 +1881,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   $("#listen-play").addEventListener("click", () => (listen.playing ? listenPause() : listenPlay()));
   $("#listen-skip").addEventListener("click", () => listenJump(1));
   $("#listen-back").addEventListener("click", () => listenJump(-1));
-  $("#listen-order").addEventListener("change", () => { state.prefs.order = $("#listen-order").value; listenPause(); listen.i = 0; buildListenQueue(); renderListen(); touch(); });
+  $("#listen-order").addEventListener("change", () => { state.prefs.order = $("#listen-order").value; listenPause(); listen.i = 0; listen.shuf = null; buildListenQueue(); renderListen(); touch(); });
   $("#listen-rate").addEventListener("change", () => { state.prefs.rate = +$("#listen-rate").value; touch(); });
   $("#listen-id").addEventListener("change", () => { state.prefs.sayId = $("#listen-id").checked; touch(); });
   $("#listen-voice").addEventListener("change", () => { ls.set(LS_VOICE, $("#listen-voice").value || "auto"); pickVoice(); });
