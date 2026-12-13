@@ -464,8 +464,8 @@ label.btn { display: inline-flex; align-items: center; }
     </button>
   </div>
   <nav class="wrap tabs" role="tablist" aria-label="Modes">
-    <button type="button" class="tab" role="tab" data-view="learn" aria-selected="false">Learn</button>
-    <button type="button" class="tab" role="tab" data-view="drill" aria-selected="true">Drill</button>
+    <button type="button" class="tab" role="tab" data-view="learn" aria-selected="true">Learn</button>
+    <button type="button" class="tab" role="tab" data-view="drill" aria-selected="false">Drill</button>
     <button type="button" class="tab" role="tab" data-view="game" aria-selected="false">Game</button>
     <button type="button" class="tab" role="tab" data-view="exam" aria-selected="false">Exam</button>
     <button type="button" class="tab" role="tab" data-view="pairs" aria-selected="false">Look-alikes</button>
@@ -476,7 +476,7 @@ label.btn { display: inline-flex; align-items: center; }
 </header>
 
 <main class="wrap">
-  <section class="view" id="v-drill">
+  <section class="view" id="v-drill" hidden>
     <div class="controls">
       <label for="scope">Studying</label>
       <select id="scope"></select>
@@ -495,12 +495,8 @@ label.btn { display: inline-flex; align-items: center; }
     <article class="card" id="drill-card"></article>
   </section>
 
-  <section class="view" id="v-learn" hidden>
-    <div>
-      <h2 class="vh">Learn</h2>
-      <p class="lede">Meet new questions here before Drill asks them. A batch at a time: read each question with only its right answer, then recall each one from the question. A question you recall goes into Drill. Nothing here changes memory levels or the pass estimate.</p>
-    </div>
-    <div class="controls">
+  <section class="view" id="v-learn">
+    <div class="controls" id="learn-ctl">
       <label for="learn-group">Group</label>
       <select id="learn-group"></select>
       <label for="learn-batch">Batch</label>
@@ -1313,7 +1309,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   }
 
   // ---------- views ----------
-  let view = "drill";
+  let view = "learn";                             // the app opens on Learn (operator 2026-12-13)
   function show(v) {
     if (view === "listen" && v !== "listen") listenPause();
     // Leaving the game abandons the round: a timer that kept running behind another tab would come
@@ -1758,30 +1754,31 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       const o = Q.get(t.id);
       if (!o) continue;
       h += '<div class="twin"><p class="eyebrow">Look-alike · ' + o.id + " · " + (t.k === "swap" ? "answers cross over" : "near-identical wording") + "</p>" +
-        '<p class="qtext">' + diffHTML(o.text, it.text) + '</p><div class="ans-box">' + keyed(o) + "</div>" +
-        '<p class="hint">' + (t.k === "swap" ? "This one's right answer is a wrong choice on the other, or the reverse. Tell them apart by the marked words." : "Nearly the same question. The marked words are what differ.") + "</p></div>";
+        '<p class="qtext">' + diffHTML(o.text, it.text) + '</p><div class="ans-box">' + keyed(o) + "</div></div>";
     }
     return h;
   }
   function renderLearn() {
     paintLearnSelect();
+    // Mid-batch the settings bar is only in the way: the card alone fits a phone screen.
+    $("#learn-ctl").hidden = learn.phase === "study" || learn.phase === "recall";
     const box = $("#learn-card");
     if (learn.phase === "idle") {
       const g = learnGroup();
       if (!g) { box.innerHTML = '<p class="empty">Every question in this pool has been met. Drill takes it from here.</p>'; return; }
       const n = unmetIn(g).length, b = Math.min(n, Number(state.prefs.lrnBatch) || 5);
       box.innerHTML = '<p class="eyebrow">' + g + "</p><p class=\"qtext\">" + esc(GTITLE[g] || "") + "</p>" +
-        '<p class="hint">' + n + " question" + (n === 1 ? "" : "s") + " here not met yet.</p>" +
+        '<p class="hint">' + n + " not met yet. Read each with its answer, then recall them. Nothing here changes the pass estimate.</p>" +
         '<div class="learn-nav"><button type="button" class="btn" data-ln="start">Start a batch of ' + b + "</button></div>";
       return;
     }
     if (learn.phase === "study") {
       const it = learn.items[learn.i], last = learn.i === learn.items.length - 1;
       box.innerHTML = learnHead(it, "Study " + (learn.i + 1) + " of " + learn.items.length) + figHTML(it) +
-        '<p class="qtext">' + cued(it) + '</p><div class="ans-box">' + keyed(it) + "</div>" + twinsHTML(it) +
-        '<div class="learn-nav">' + (learn.i ? '<button type="button" class="btn ghost" data-ln="back">Back</button>' : "") +
-        '<span class="spacer"></span><button type="button" class="btn" data-ln="next">' + (last ? "Now recall them" : "Next") + "</button></div>" +
-        '<p class="hint">Read the question, then the answer. Marked words pick out the question; underlined words set the answer apart. Enter moves on.</p>';
+        '<p class="qtext">' + cued(it) + '</p><div class="ans-box">' + keyed(it) + "</div>" +
+        '<div class="learn-nav">' + (learn.i ? '<button type="button" class="btn ghost" data-ln="back" title="Left arrow">Back</button>' : "") +
+        '<span class="spacer"></span><button type="button" class="btn" data-ln="next" title="Enter">' + (last ? "Now recall them" : "Next") + "</button></div>" +
+        twinsHTML(it);
       return;
     }
     if (learn.phase === "recall") {
@@ -1790,11 +1787,9 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       if (cueOnly && !learn.shown) h += '<p class="qtext learn-cue"><mark class="cue">' + esc(it.text.slice(it.cue[0], it.cue[1])) + "</mark></p>";
       else h += '<p class="qtext">' + cued(it) + "</p>";
       if (!learn.shown) {
-        h += '<div class="ans-box wait">Say or think the answer.</div><div class="learn-nav"><span class="spacer"></span><button type="button" class="btn" data-ln="show">Show answer</button></div>' +
-          '<p class="hint">Enter or Space shows the answer.</p>';
+        h += '<div class="ans-box wait">Say or think the answer.</div><div class="learn-nav"><span class="spacer"></span><button type="button" class="btn" data-ln="show" title="Enter or Space">Show answer</button></div>';
       } else {
-        h += '<div class="ans-box">' + keyed(it) + '</div><div class="learn-nav"><button type="button" class="btn ghost" data-ln="miss">Not yet</button><span class="spacer"></span><button type="button" class="btn" data-ln="hit">Had it</button></div>' +
-          '<p class="hint">1 = Had it · 2 = Not yet. "Not yet" brings it back at the end of this batch.</p>';
+        h += '<div class="ans-box">' + keyed(it) + '</div><div class="learn-nav"><button type="button" class="btn ghost" data-ln="miss" title="2 — comes back at the end of the batch">Not yet</button><span class="spacer"></span><button type="button" class="btn" data-ln="hit" title="1">Had it</button></div>';
       }
       box.innerHTML = h;
       return;
@@ -1825,8 +1820,16 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     } else if (a === "drill") {
       $("#scope").value = learn.g; drill = { item: null }; learn.phase = "idle"; show("drill");
     } else return false;
-    window.scrollTo(0, 0);
+    if (view === "learn") learnScroll();
     return true;
+  }
+  // Every card lands in the same place: its top just under the tab bar where that bar stays on
+  // screen (wide screens), at the very top where it scrolls away (phones). The page top put the
+  // header first and the buttons below the fold.
+  function learnScroll() {
+    const hdr = $(".top"), card = $("#learn-card");
+    const off = getComputedStyle(hdr).position === "sticky" ? hdr.offsetHeight : 0;
+    window.scrollTo(0, Math.max(0, card.getBoundingClientRect().top + window.scrollY - off - 8));
   }
   function learnKey(k) {
     const go = k === "Enter" || k === " ";
@@ -3749,6 +3752,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   state = normalize(loadLocal());
   buildPoolButtons(); paintPoolChrome(); buildSelects(); applyPrefs(); updateReadout();
   nextDrill();
+  show(view);
   connect();
   // The offline app keeps a copy of itself on the device (sw.js, written by build_site.py).
   if (TARGET === "pwa" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* still works online */ });
