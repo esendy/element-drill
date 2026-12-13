@@ -223,6 +223,14 @@ b.key { font-weight: 600; text-decoration: underline; text-decoration-color: var
   border-radius: 4px; padding: 3px 9px; font: 400 .76rem/1.3 var(--mono); color: var(--ink-3); cursor: pointer;
 }
 
+/* ---- learn ---- */
+.twin { margin-top: 16px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 6px; }
+.twin .qtext { font-size: 1rem; margin: 6px 0 0; }
+.twin .ans-box { margin-top: 8px; }
+.learn-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+.learn-nav .spacer { flex: 1; }
+.learn-cue { font-size: 1.25rem; }
+
 /* ---- listen ---- */
 .listen-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ans-box { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--good); background: var(--good-soft); border-radius: 6px; }
@@ -456,6 +464,7 @@ label.btn { display: inline-flex; align-items: center; }
     </button>
   </div>
   <nav class="wrap tabs" role="tablist" aria-label="Modes">
+    <button type="button" class="tab" role="tab" data-view="learn" aria-selected="false">Learn</button>
     <button type="button" class="tab" role="tab" data-view="drill" aria-selected="true">Drill</button>
     <button type="button" class="tab" role="tab" data-view="game" aria-selected="false">Game</button>
     <button type="button" class="tab" role="tab" data-view="exam" aria-selected="false">Exam</button>
@@ -477,9 +486,29 @@ label.btn { display: inline-flex; align-items: center; }
         <option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option>
         <option value="8000">8 s</option><option value="12000">12 s</option><option value="0">wait for Next</option>
       </select>
+      <label for="drill-new">New questions</label>
+      <select id="drill-new" title="Whether Drill waits for a question to be met in Learn before asking it">
+        <option value="learn">after Learn</option><option value="cold">straight into Drill</option>
+      </select>
       <span class="meta" id="queue"></span>
     </div>
     <article class="card" id="drill-card"></article>
+  </section>
+
+  <section class="view" id="v-learn" hidden>
+    <div>
+      <h2 class="vh">Learn</h2>
+      <p class="lede">Meet new questions here before Drill asks them. A batch at a time: read each question with only its right answer, then recall each one from the question. A question you recall goes into Drill. Nothing here changes memory levels or the pass estimate.</p>
+    </div>
+    <div class="controls">
+      <label for="learn-group">Group</label>
+      <select id="learn-group"></select>
+      <label for="learn-batch">Batch</label>
+      <select id="learn-batch"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="8">8</option></select>
+      <label for="learn-cue"><input type="checkbox" id="learn-cue"> Recall from the cue words only</label>
+      <span class="meta" id="learn-count"></span>
+    </div>
+    <article class="card" id="learn-card"></article>
   </section>
 
   <section class="view" id="v-game" hidden>
@@ -629,7 +658,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   // ⚠ The Technician key is the one v1 used, so progress saved before General existed carries over.
   const lsKey = (id) => (id === "technician-2026-2030" ? "element2-drill.v1" : "element-drill." + id);
 
-  let P, Q, byGroup, ORDER, GROUPS, GTITLE, PROJECT, STMT, FIGUSES, state;
+  let P, Q, byGroup, ORDER, GROUPS, GTITLE, PROJECT, STMT, FIGUSES, TWINS, state;
   function indexPool(p) {
     Q = new Map(); byGroup = new Map(); ORDER = [];
     for (const [id, text, answers, c, fig, cue, keys] of p.q) {
@@ -653,6 +682,11 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     for (const it of ORDER) if (it.fig) FIGUSES[it.fig] = (FIGUSES[it.fig] || 0) + 1;
     GROUPS = p.groups;
     GTITLE = Object.fromEntries(GROUPS.map((g) => [g.id, g.title]));
+    // Look-alike twins, both ways round, so Learn can show a question's twin the first time it is met.
+    TWINS = new Map();
+    for (const [a, b, k] of p.pairs || []) {
+      for (const [x, y] of [[a, b], [b, a]]) { if (!TWINS.has(x)) TWINS.set(x, []); TWINS.get(x).push({ id: y, k }); }
+    }
     PROJECT = new Set(p.project);
   }
 
@@ -693,7 +727,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   // conflate two unrelated streaks. One entry per day, `{s: score, n: outOf}`, merged by the same
   // larger-value-per-key rule as every other day map, and the streak is DERIVED from which keys
   // exist — never stored.
-  const blank = (pid = P.pool) => ({ v: 2, pool: pid, updated: 0, cards: {}, stmt: {}, exams: [], exd: {}, exq: {}, exc: {}, game: blankGame(), prefs: { rate: 1, sayId: false, order: "weak", auto: true, missMs: 3000, exam: ((POOLS.get(pid) || {}).examDefault ?? "2027-01-07") } });
+  const blank = (pid = P.pool) => ({ v: 2, pool: pid, updated: 0, cards: {}, stmt: {}, exams: [], exd: {}, exq: {}, exc: {}, lrn: {}, game: blankGame(), prefs: { rate: 1, sayId: false, order: "weak", auto: true, missMs: 3000, drillNew: "learn", lrnBatch: 5, lrnCue: false, exam: ((POOLS.get(pid) || {}).examDefault ?? "2027-01-07") } });
   // Day-keyed exam results, junk-proofed the same way normGame() does its maps.
   function normExd(x) {
     const o = {};
@@ -734,6 +768,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       exd: normExd(s.exd),
       exq: normTimes(s.exq),
       exc: normTimes(s.exc),
+      lrn: normTimes(s.lrn),
       stmt: s.stmt && typeof s.stmt === "object" ? s.stmt : {},
       game: normGame(s.game),
       prefs,
@@ -1008,8 +1043,10 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       return o;
     };
     const exq = maxTimes(a.exq, b.exq), exc = maxTimes(a.exc, b.exc);
+    // Learn's "met" times (operator 2026-12-12): a time map like exq, so it merges the same way.
+    const lrn = maxTimes(a.lrn, b.lrn);
     const newer = (a.updated || 0) >= (b.updated || 0) ? a : b;
-    return { ...newer, cards, stmt, exd, exq, exc, exams: [...ex.values()].sort((x, y) => x.t - y.t).slice(-20), game: mergeGame(a.game, b.game, resetAt), resetAt, updated: Math.max(a.updated || 0, b.updated || 0) };
+    return { ...newer, cards, stmt, exd, exq, exc, lrn, exams: [...ex.values()].sort((x, y) => x.t - y.t).slice(-20), game: mergeGame(a.game, b.game, resetAt), resetAt, updated: Math.max(a.updated || 0, b.updated || 0) };
   }
   // ⚠ Game state must merge COMMUTATIVELY, or two devices undo each other: every map takes the larger
   // value per key, which gives the same answer whichever way round it runs and however many times.
@@ -1294,6 +1331,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     if (v === "exam") renderExam();
     if (v === "pairs") { preparePairs(); renderPairs(); }
     if (v === "cram") renderCram();
+    if (v === "learn") renderLearn();
     if (v === "listen") { buildListenQueue(); renderListen(); }
     if (v === "progress") renderProgress();
   }
@@ -1302,6 +1340,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     if (view === "drill") renderDrill();
     if (view === "progress") renderProgress();
     if (view === "cram") renderCram();
+    if (view === "learn" && (learn.phase === "idle" || learn.phase === "done")) renderLearn();
     if (view === "game" && !run) renderGame();       // mid-round the DOM is the round; leave it alone
   }
 
@@ -1326,7 +1365,12 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       if (c && c.d <= now && it.id !== avoid && (!best || c.d < state.cards[best.id].d)) best = it;
     }
     if (best) return { item: best, kind: null };
-    const unseen = pool.filter((it) => !state.cards[it.id]);
+    // ⚠ Learn first (operator 2026-12-12): a never-seen question is a cold 1-in-4 guess, and the
+    // wrong choices seen then can stick. So by default Drill introduces only questions already met
+    // in Learn, and stops (rather than reviewing early) while unmet ones remain in the selection.
+    const cold = state.prefs.drillNew === "cold";
+    const unseen = pool.filter((it) => !state.cards[it.id] && (cold || (state.lrn || {})[it.id]));
+    if (!cold && !unseen.length && pool.some((it) => !state.cards[it.id])) return null;
     if (unseen.length) {
       let bg = null, bp = 2;
       for (const it of unseen) { const gp = groupP(it.g); if (gp < bp - 1e-9) { bp = gp; bg = it.g; } }
@@ -1362,15 +1406,22 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   }
   function renderDrill() {
     const scope = $("#scope").value, now = Date.now();
-    let due = 0, fresh = 0;
+    let due = 0, fresh = 0, unmet = 0;
+    const cold = state.prefs.drillNew === "cold";
     for (const it of ORDER) {
       if (!inScope(it, scope)) continue;
       const c = state.cards[it.id];
-      if (!c) fresh++; else if (c.d <= now) due++;
+      if (!c) { if (cold || (state.lrn || {})[it.id]) fresh++; else unmet++; } else if (c.d <= now) due++;
     }
-    $("#queue").textContent = due + " due · " + fresh + " new";
+    $("#queue").textContent = due + " due · " + fresh + " new" + (unmet ? " · " + unmet + " to learn" : "");
     const box = $("#drill-card");
-    if (!drill.item) { box.innerHTML = '<p class="empty">Nothing in this selection yet — pick another above.</p>'; return; }
+    if (!drill.item) {
+      box.innerHTML = unmet
+        ? '<p class="empty">Nothing here is due, and ' + unmet + " question" + (unmet === 1 ? " hasn't" : "s haven't") + ' been met in Learn yet.</p>' +
+          '<div class="learn-nav"><button type="button" class="btn" data-dl="learn">Learn them</button><button type="button" class="btn ghost" data-dl="cold">Drill them cold instead</button></div>'
+        : '<p class="empty">Nothing in this selection yet — pick another above.</p>';
+      return;
+    }
     const it = drill.item;
     let h = cardHTML(it, drill.order, { reveal: drill.answered, chosen: drill.choice, kind: drill.kind });
     if (drill.answered) {
@@ -1400,7 +1451,14 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     const ch = e.target.closest(".choice");
     if (ch && !ch.disabled) { answerDrill(+ch.dataset.pos); return; }
     if (e.target.closest("#drill-next")) nextDrill();
+    const dl = e.target.closest("[data-dl]");
+    if (dl && dl.dataset.dl === "cold") { state.prefs.drillNew = "cold"; $("#drill-new").value = "cold"; touch(); nextDrill(); }
+    if (dl && dl.dataset.dl === "learn") {
+      const sc = $("#scope").value, g = GROUPS.find((x) => x.id === sc);
+      learnTo(g ? g.id : "auto");
+    }
   });
+  $("#drill-new").addEventListener("change", () => { state.prefs.drillNew = $("#drill-new").value; touch(); nextDrill(); });
   $("#scope").addEventListener("change", nextDrill);
   function missMs() {
     const v = Number(state.prefs.missMs ?? 3000);
@@ -1644,6 +1702,146 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     }
     if (e.target.closest('[data-pair="next"]')) { pairs.i = (pairs.i + 1) % pairs.list.length; newPair(); renderPairs(); }
   });
+
+  // ---------- learn (operator 2026-12-12) ----------
+  // First exposure without guessing: one group at a time, a small batch. STUDY shows each question
+  // with only its right answer (cue marked, key words underlined) and its look-alike twin beside it;
+  // RECALL then asks each from the question (or the cue alone), self-graded, and "Not yet" sends it
+  // to the back of the batch. A question recalled once is "met" (state.lrn) and Drill may ask it.
+  // ⚠ Nothing here calls record(): a self-graded recall seconds after studying is not evidence of
+  // memory, and feeding it to FSRS would inflate every card and the pass estimate. Drill's first
+  // answer stays the card's first real review.
+  const learn = { phase: "idle", g: null, items: [], i: 0, queue: [], shown: false, misses: {}, met: [] };
+  const isUnmet = (it) => !state.cards[it.id] && !(state.lrn || {})[it.id];
+  const unmetIn = (g) => (byGroup.get(g) || []).filter(isUnmet);
+  function learnGroup() {
+    const v = $("#learn-group").value;
+    if (v && v !== "auto") return v;
+    const g = GROUPS.find((x) => unmetIn(x.id).length);
+    return g ? g.id : null;
+  }
+  function paintLearnSelect() {
+    const sel = $("#learn-group"), keep = sel.value || "auto";
+    const next = GROUPS.find((x) => unmetIn(x.id).length);
+    let h = '<option value="auto">Next up' + (next ? " (" + next.id + ")" : " — all met") + "</option>";
+    for (const g of GROUPS) {
+      const n = unmetIn(g.id).length;
+      h += '<option value="' + g.id + '">' + g.id + " · " + esc(g.title.length > 44 ? g.title.slice(0, 42) + "…" : g.title) + " — " + (n ? n + " to learn" : "all met") + "</option>";
+    }
+    sel.innerHTML = h;
+    sel.value = [...sel.options].some((o) => o.value === keep) ? keep : "auto";
+    const left = ORDER.filter(isUnmet).length;
+    $("#learn-count").textContent = left + " of " + ORDER.length + " not met yet";
+  }
+  function learnTo(g) {
+    paintLearnSelect();
+    $("#learn-group").value = g;
+    learn.phase = "idle";
+    show("learn");
+  }
+  function startBatch() {
+    const g = learnGroup();
+    if (!g) { learn.phase = "idle"; renderLearn(); return; }
+    const n = Number(state.prefs.lrnBatch) || 5;
+    learn.g = g; learn.items = unmetIn(g).slice(0, n); learn.i = 0; learn.misses = {}; learn.met = [];
+    learn.phase = learn.items.length ? "study" : "idle";
+    renderLearn();
+  }
+  const keyed = (it) => it.keys && it.keys.length ? markSpans(it.answers[it.c], it.keys, '<b class="key">', "</b>") : esc(it.answers[it.c]);
+  const cued = (it) => it.cue ? markSpans(it.text, [it.cue], '<mark class="cue" title="Cue — the words that pick out this question">', "</mark>") : esc(it.text);
+  function learnHead(it, chip) {
+    return '<div class="card-head"><span class="qid">' + it.id + '</span><span class="gname">' + esc(GTITLE[it.g] || "") + '</span><span class="chip">' + esc(chip) + "</span></div>";
+  }
+  function twinsHTML(it) {
+    let h = "";
+    for (const t of (TWINS.get(it.id) || []).slice(0, 2)) {
+      const o = Q.get(t.id);
+      if (!o) continue;
+      h += '<div class="twin"><p class="eyebrow">Look-alike · ' + o.id + " · " + (t.k === "swap" ? "answers cross over" : "near-identical wording") + "</p>" +
+        '<p class="qtext">' + diffHTML(o.text, it.text) + '</p><div class="ans-box">' + keyed(o) + "</div>" +
+        '<p class="hint">' + (t.k === "swap" ? "This one's right answer is a wrong choice on the other, or the reverse. Tell them apart by the marked words." : "Nearly the same question. The marked words are what differ.") + "</p></div>";
+    }
+    return h;
+  }
+  function renderLearn() {
+    paintLearnSelect();
+    const box = $("#learn-card");
+    if (learn.phase === "idle") {
+      const g = learnGroup();
+      if (!g) { box.innerHTML = '<p class="empty">Every question in this pool has been met. Drill takes it from here.</p>'; return; }
+      const n = unmetIn(g).length, b = Math.min(n, Number(state.prefs.lrnBatch) || 5);
+      box.innerHTML = '<p class="eyebrow">' + g + "</p><p class=\"qtext\">" + esc(GTITLE[g] || "") + "</p>" +
+        '<p class="hint">' + n + " question" + (n === 1 ? "" : "s") + " here not met yet.</p>" +
+        '<div class="learn-nav"><button type="button" class="btn" data-ln="start">Start a batch of ' + b + "</button></div>";
+      return;
+    }
+    if (learn.phase === "study") {
+      const it = learn.items[learn.i], last = learn.i === learn.items.length - 1;
+      box.innerHTML = learnHead(it, "Study " + (learn.i + 1) + " of " + learn.items.length) + figHTML(it) +
+        '<p class="qtext">' + cued(it) + '</p><div class="ans-box">' + keyed(it) + "</div>" + twinsHTML(it) +
+        '<div class="learn-nav">' + (learn.i ? '<button type="button" class="btn ghost" data-ln="back">Back</button>' : "") +
+        '<span class="spacer"></span><button type="button" class="btn" data-ln="next">' + (last ? "Now recall them" : "Next") + "</button></div>" +
+        '<p class="hint">Read the question, then the answer. Marked words pick out the question; underlined words set the answer apart. Enter moves on.</p>';
+      return;
+    }
+    if (learn.phase === "recall") {
+      const it = learn.queue[0], cueOnly = !!state.prefs.lrnCue && it.cue;
+      let h = learnHead(it, "Recall · " + learn.queue.length + " left") + figHTML(it);
+      if (cueOnly && !learn.shown) h += '<p class="qtext learn-cue"><mark class="cue">' + esc(it.text.slice(it.cue[0], it.cue[1])) + "</mark></p>";
+      else h += '<p class="qtext">' + cued(it) + "</p>";
+      if (!learn.shown) {
+        h += '<div class="ans-box wait">Say or think the answer.</div><div class="learn-nav"><span class="spacer"></span><button type="button" class="btn" data-ln="show">Show answer</button></div>' +
+          '<p class="hint">Enter or Space shows the answer.</p>';
+      } else {
+        h += '<div class="ans-box">' + keyed(it) + '</div><div class="learn-nav"><button type="button" class="btn ghost" data-ln="miss">Not yet</button><span class="spacer"></span><button type="button" class="btn" data-ln="hit">Had it</button></div>' +
+          '<p class="hint">1 = Had it · 2 = Not yet. "Not yet" brings it back at the end of this batch.</p>';
+      }
+      box.innerHTML = h;
+      return;
+    }
+    // done
+    const again = Object.keys(learn.misses).length, left = unmetIn(learn.g).length;
+    box.innerHTML = '<p class="eyebrow">Batch done · ' + learn.g + "</p>" +
+      '<p class="qtext">Met ' + learn.met.length + " question" + (learn.met.length === 1 ? "" : "s") + ": " + learn.met.join(", ") + ". Drill can ask them now.</p>" +
+      '<p class="hint">' + (again ? again + " needed a second look. " : "") + (left ? left + " left to learn in " + learn.g + "." : learn.g + " is fully met.") + "</p>" +
+      '<div class="learn-nav"><button type="button" class="btn ghost" data-ln="drill">Drill ' + learn.g + ' now</button><span class="spacer"></span>' +
+      '<button type="button" class="btn" data-ln="start">Next batch</button></div>';
+  }
+  function learnAct(a) {
+    if (a === "start") startBatch();
+    else if (a === "next" && learn.phase === "study") {
+      if (learn.i < learn.items.length - 1) learn.i++;
+      else { learn.phase = "recall"; learn.queue = shuffle(learn.items); learn.shown = false; }
+      renderLearn();
+    } else if (a === "back" && learn.phase === "study" && learn.i > 0) { learn.i--; renderLearn(); }
+    else if (a === "show" && learn.phase === "recall") { learn.shown = true; renderLearn(); }
+    else if ((a === "hit" || a === "miss") && learn.phase === "recall" && learn.shown) {
+      const it = learn.queue.shift();
+      if (a === "hit") { (state.lrn = state.lrn || {})[it.id] = Date.now(); learn.met.push(it.id); touch(); }
+      else { learn.misses[it.id] = (learn.misses[it.id] || 0) + 1; learn.queue.push(it); }
+      learn.shown = false;
+      if (!learn.queue.length) learn.phase = "done";
+      renderLearn();
+    } else if (a === "drill") {
+      $("#scope").value = learn.g; drill = { item: null }; learn.phase = "idle"; show("drill");
+    } else return false;
+    window.scrollTo(0, 0);
+    return true;
+  }
+  function learnKey(k) {
+    const go = k === "Enter" || k === " ";
+    if (learn.phase === "idle" || learn.phase === "done") return go ? learnAct("start") : false;
+    if (learn.phase === "study") return go || k === "ArrowRight" ? learnAct("next") : k === "ArrowLeft" ? learnAct("back") : false;
+    if (learn.phase === "recall") {
+      if (!learn.shown) return go ? learnAct("show") : false;
+      return k === "1" ? learnAct("hit") : k === "2" ? learnAct("miss") : false;
+    }
+    return false;
+  }
+  $("#learn-card").addEventListener("click", (e) => { const b = e.target.closest("[data-ln]"); if (b) learnAct(b.dataset.ln); });
+  $("#learn-group").addEventListener("change", () => { learn.phase = "idle"; renderLearn(); });
+  $("#learn-batch").addEventListener("change", () => { state.prefs.lrnBatch = Number($("#learn-batch").value) || 5; touch(); if (learn.phase === "idle") renderLearn(); });
+  $("#learn-cue").addEventListener("change", () => { state.prefs.lrnCue = $("#learn-cue").checked; touch(); if (learn.phase === "recall") renderLearn(); });
 
   // ---------- cram sheet ----------
   // Shuffle (operator 2026-12-12): one list in random order with no group headings, so "All
@@ -3493,6 +3691,10 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     $("#miss-ms").value = String(missMs());
     if (!$("#miss-ms").value) $("#miss-ms").value = "3000";
     $("#miss-ms").disabled = state.prefs.auto === false;
+    $("#drill-new").value = state.prefs.drillNew === "cold" ? "cold" : "learn";
+    $("#learn-batch").value = String(state.prefs.lrnBatch || 5);
+    if (!$("#learn-batch").value) $("#learn-batch").value = "5";
+    $("#learn-cue").checked = !!state.prefs.lrnCue;
     // ⚠ The header read "Pass now" while the figure underneath was already a forecast for exam day.
     const ex = (state.prefs && state.prefs.exam) || "";
     $("#ro-label").textContent = ex ? "Pass " + fmtDateShort(ex) : "Pass now";
@@ -3504,7 +3706,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     if (saveTimer) { clearTimeout(saveTimer); await pushRemote(); }
     P = POOLS.get(id); indexPool(P); state = normalize(loadLocal());
     try { localStorage.setItem(LS_POOL, id); } catch (e) { /* private mode */ }
-    drill = { item: null }; exam = null; listen.queue = []; listen.i = 0;
+    drill = { item: null }; exam = null; listen.queue = []; listen.i = 0; learn.phase = "idle";
     stopRun(); run = null;                          // a round, and a battle, belong to the pool they started in
     paintPoolChrome(); buildSelects(); applyPrefs(); updateReadout();
     show(view);
@@ -3517,6 +3719,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   document.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("select, input, textarea")) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (view === "learn") { if (learnKey(e.key)) e.preventDefault(); return; }
     if (view === "drill") {
       if (!drill.answered && /^[1-4]$/.test(e.key)) { answerDrill(+e.key - 1); e.preventDefault(); }
       else if (drill.answered && (e.key === "Enter" || e.key === " ")) {
