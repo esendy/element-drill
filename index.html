@@ -451,6 +451,72 @@ input[type="password"] {
 }
 label.btn { display: inline-flex; align-items: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+/* ---- drawn games: Bench, Skip, the Shack ---- */
+.scene-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; box-shadow: var(--shadow); }
+.scene { display: block; width: 100%; height: auto; max-height: 46vh; font-family: var(--mono); }
+.scene .ink { stroke: var(--ink-2); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.scene .thin { stroke: var(--ink-3); fill: none; stroke-width: 1; }
+.scene .dash { stroke-dasharray: 3 3; }
+.scene .fillp { fill: var(--panel-2); }
+.scene .filla { fill: var(--accent); }
+.scene .acc { stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; }
+.scene .good { stroke: var(--good); fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.scene .bad { stroke: var(--bad); fill: none; stroke-width: 2; stroke-linecap: round; }
+.scene text { fill: var(--ink-2); font-size: 10px; }
+.scene text.lb { fill: var(--accent-ink); font-size: 10.5px; font-weight: 600; }
+.scene text.sm { font-size: 8.5px; fill: var(--ink-3); }
+.scene text.big { font: 800 15px/1 var(--display); fill: var(--ink); }
+.scene .rv { opacity: 0; }
+.scene .rv text { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+.scene.shown .rv { opacity: 1; transition: opacity .45s ease .15s; }
+.scene .note-bg { fill: var(--panel); fill-opacity: .92; stroke: var(--accent); stroke-width: .8; }
+.scene.shown .draw { stroke-dasharray: 600; stroke-dashoffset: 600; animation: sc-draw 1s ease forwards; }
+@keyframes sc-draw { to { stroke-dashoffset: 0; } }
+.scene .lamp { fill: var(--panel-2); stroke: var(--ink-2); stroke-width: 1.4; }
+.scene.lit .lamp { fill: var(--cue); stroke: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
+.scene .flow { stroke: var(--good); stroke-width: 2; stroke-dasharray: 2 7; fill: none; opacity: 0; }
+.scene.lit .flow { opacity: 1; animation: sc-flow .7s linear infinite; }
+@keyframes sc-flow { to { stroke-dashoffset: -18; } }
+.scene .smoke { fill: var(--ink-3); opacity: 0; }
+.scene.fried .smoke { animation: sc-smoke 1.6s ease-out forwards; }
+.scene.fried .smoke:nth-of-type(2) { animation-delay: .25s; }
+.scene.fried .smoke:nth-of-type(3) { animation-delay: .5s; }
+@keyframes sc-smoke { 0% { opacity: .7; transform: translateY(0) scale(.6); } 100% { opacity: 0; transform: translateY(-26px) scale(1.6); } }
+.scene .sky { fill: var(--accent-soft); }
+.scene .layer { fill: none; stroke: var(--accent); stroke-opacity: .16; stroke-width: 9; }
+.scene .layer.hl { stroke-opacity: .45; }
+.scene .earth { fill: var(--good-soft); stroke: var(--good); stroke-width: 1.4; }
+.scene .hop { stroke: var(--good); stroke-width: 2.2; fill: none; }
+.scene .hop.new { stroke-dasharray: 600; stroke-dashoffset: 600; animation: sc-draw 1s ease forwards; }
+.scene .fizz { stroke: var(--bad); stroke-width: 2; fill: none; stroke-dasharray: 4 3; }
+.scene .hot { cursor: pointer; }
+.scene .hot .hit { fill: transparent; stroke: transparent; stroke-width: 2; rx: 6; }
+.scene .hot:hover .hit, .scene .hot:focus .hit { stroke: var(--accent); }
+.scene .hot.locked { opacity: .32; }
+.scene .hot.cur .hit { stroke: var(--accent); stroke-width: 2.5; fill: var(--accent); fill-opacity: .08; }
+.scene .tagbg { fill: var(--panel); stroke: var(--line); }
+.scene .tagbg.heard { fill: var(--accent-soft); stroke: var(--accent); }
+.scene .tagbg.worked { fill: var(--good-soft); stroke: var(--good); }
+.scene .tagbg.qsl { fill: var(--good); stroke: var(--good); }
+.scene .tagbg.qsl + text { fill: var(--panel); }
+.scene .sticky { fill: var(--cue); stroke: var(--accent); stroke-width: .6; }
+.board { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.board .slot { width: 30px; height: 30px; border-radius: 5px; border: 1px dashed var(--line); display: grid; place-items: center; font: 700 .72rem/1 var(--mono); color: var(--ink-3); }
+.board .slot.ok { border: 1px solid var(--good); background: var(--good-soft); color: var(--good); }
+.board .slot.no { border: 1px solid var(--bad); background: var(--bad-soft); color: var(--bad); }
+.scene-cap { font: 400 .74rem/1.35 var(--mono); color: var(--ink-3); margin: 6px 2px 0; }
+ul.scene-cap { font: 400 .86rem/1.45 var(--sans); color: var(--ink-2); padding-left: 1.2rem; margin: 8px 0 6px; display: grid; gap: 3px; }
+.mode.drawn { border-color: var(--good); }
+.mode.drawn[disabled] { opacity: .55; cursor: default; }
+.shack-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 6px; }
+.shack-list button { appearance: none; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; color: inherit; font: 400 .82rem/1.3 var(--sans); cursor: pointer; }
+.shack-list button[disabled] { opacity: .5; cursor: default; }
+.shack-list button b { font-family: var(--mono); margin-right: 6px; }
+.shack-list button small { display: block; color: var(--ink-3); font: 400 .72rem/1.3 var(--mono); }
+.stickies { display: grid; gap: 8px; }
+.stickies .stk { background: var(--cue); color: var(--ink); border-radius: 3px; padding: 8px 10px; box-shadow: var(--shadow); font-size: .84rem; line-height: 1.4; transform: rotate(-.4deg); }
+.stickies .stk:nth-child(even) { transform: rotate(.5deg); }
+.stickies .stk .qid { margin-right: 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -1361,7 +1427,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     // A Broadside battle is the exception: it is saved after every move, so leaving only pauses it.
     if (view === "game" && v !== "game") { stopRun(); run = null; }
     // Arriving at the Game tab from another tab lands on its home, not on a JS8Call screen left open.
-    if (v === "game" && view !== "game") js8view = null;
+    if (v === "game" && view !== "game") { js8view = null; shackView = null; }
     if (v !== "drill") cancelAuto();
     view = v;
     document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.view === v)));
@@ -2262,6 +2328,11 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     js8side: { name: "Side quests", tag: "10 questions", n: 10 },
     js8hb: { name: "Heartbeat", tag: "up to 10 reviews", n: 10 },
     signal: { name: "Signal Report", tag: "10 pairs", n: 10, signal: true },
+    // The drawn games (drawnStart picks their questions; `scene` puts a drawing above the card and
+    // waits for Next, because the labelled drawing after the answer is the part that teaches).
+    bench: { name: "Bench", tag: "10 questions", n: 10, scene: "bench" },
+    skip: { name: "Skip", tag: "10 questions", n: 10, scene: "skip" },
+    shack: { name: "The Shack", tag: "10 questions", n: 10, scene: "shack" },
     zero: { name: "Zero Beat", tag: "one miss ends it", lives: 1,
       blurb: "No clock and no second chance. How far can you get without a single mistake?" },
   };
@@ -2533,7 +2604,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       : weakPick(cfg.n || 40));
     if (!queue.length) return;
     run = { mode, cfg, queue, i: 0, score: 0, combo: 0, bestCombo: 0, right: 0, wrong: 0,
-      lives: cfg.lives || 0, missed: [], done: false, gain: 0, n: cfg.n ? Math.min(cfg.n, queue.length) : 0,
+      lives: cfg.lives || 0, missed: [], marks: [], done: false, gain: 0, n: cfg.n ? Math.min(cfg.n, queue.length) : 0,
       endsAt: cfg.time ? Date.now() + cfg.time : 0, startedP: passProb(), ...(extra || {}) };
     armQuestion();
     if (cfg.time) runTimer = setInterval(() => { if (run && !run.done && Date.now() >= run.endsAt) endRun(); else paintTimer(); }, 200);
@@ -2568,20 +2639,27 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       if (run.cfg.penalty && run.endsAt) run.endsAt -= run.cfg.penalty;
       if (run.cfg.lives) run.lives--;
     }
+    if (run.cfg.scene) {
+      run.marks.push({ ok, k: run.cfg.scene === "bench" ? BENCH_ART[benchKind(it.id)](it.id).k : "" });
+      renderGame();
+      const nx = $("#scene-next"); if (nx) nx.focus({ preventScroll: true });
+      return;                                       // a drawn round waits for Next: the labelled drawing is the lesson
+    }
     renderGame();
     // A wrong answer holds longer: reading the right answer is the moment that does the memorising.
-    setTimeout(() => {
-      if (!run || run.done || !run.answered) return;
-      if (run.cfg.lives && run.lives <= 0) return endRun();
-      if (run.endsAt && Date.now() >= run.endsAt) return endRun();
-      run.i++;
-      if (run.i >= run.queue.length) {
-        if (run.cfg.n) return endRun();
-        run.queue = run.queue.concat(weakPick(40));       // the timed and survival rounds never run out
-      }
-      armQuestion();
-      renderGame();
-    }, ok ? 750 : 2400);
+    setTimeout(() => { if (run && !run.done && run.answered) advanceRun(); }, ok ? 750 : 2400);
+  }
+  function advanceRun() {
+    if (!run || run.done || !run.answered) return;
+    if (run.cfg.lives && run.lives <= 0) return endRun();
+    if (run.endsAt && Date.now() >= run.endsAt) return endRun();
+    run.i++;
+    if (run.i >= run.queue.length) {
+      if (run.cfg.n) return endRun();
+      run.queue = run.queue.concat(weakPick(40));       // the timed and survival rounds never run out
+    }
+    armQuestion();
+    renderGame();
   }
   function endRun() {
     stopRun();
@@ -3622,6 +3700,435 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     else if (a === "js8-exam") { if (!exam || exam.done) startExam(); show("exam"); }
   }
 
+  // ---------- drawn games: Bench (G5–G7), Skip (G3), the Shack (every section) ----------
+  // Operator 2026-12-16: "entertaining games with graphics to help memorization". The rule that
+  // makes a picture help instead of decorate: it shows the FACT the question tests — the reactance
+  // curve, the rectifier's waveform, the D region swallowing 40 m — so the drawing becomes a second
+  // way to recall the answer (dual coding).
+  // ⚠⚠ THE PICTURE STAYS NEUTRAL UNTIL YOU ANSWER. Every answer goes through record(); a drawing
+  //   that labels the answer before you choose turns a recall into a reading, and the pass estimate
+  //   would count it as known. The base layer draws only what the question text already says; the
+  //   facts are in `.rv` and the list under the scene, both shown after the answer.
+  // ⚠ They keep to the open sections ("one at a time", openFn), like the other games.
+  const drawnPool = () => /^general/.test(P.pool) && P.subs.some((x) => x.id === "G5");
+  const DRAWN_SUBS = { bench: ["G5", "G6", "G7"], skip: ["G3"] };
+  function drawnItems(mode) { const subs = DRAWN_SUBS[mode], open = openFn(); return ORDER.filter((it) => subs.includes(it.sub) && open(it)); }
+  function weakFrom(list, n) {
+    const pool = list.slice().sort((a, b) => pOf(a.id) - pOf(b.id));
+    return shuffle(pool.slice(0, Math.min(pool.length, Math.max(n, n * 3)))).slice(0, n);
+  }
+  const svgT = (x, y, s, cls, anc) => '<text x="' + x + '" y="' + y + '"' + (cls ? ' class="' + cls + '"' : "") + (anc ? ' text-anchor="' + anc + '"' : "") + ">" + esc(s) + "</text>";
+  const svgP = (d, cls) => '<path class="' + (cls || "ink") + '" d="' + d + '"/>';
+  const at = (x, y, rot, g) => '<g transform="translate(' + x + " " + y + ")" + (rot ? " rotate(" + rot + ")" : "") + '">' + g + "</g>";
+  // Parts, drawn along +x from (0,0), 36 long.
+  const gR = svgP("M0,0 H6 l2,-6 4,12 4,-12 4,12 4,-12 4,12 2,-6 H36");
+  const gC = svgP("M0,0 H15 M15,-9 V9 M21,-9 V9 M21,0 H36");
+  const gL = svgP("M0,0 H4 a3.5,3.5 0 0 1 7,0 a3.5,3.5 0 0 1 7,0 a3.5,3.5 0 0 1 7,0 a3.5,3.5 0 0 1 7,0 H36");
+  const gD = svgP("M0,0 H12 M12,-7 L22,0 L12,7 Z M22,-7 V7 M22,0 H36");
+  const gAC = (x, y) => '<circle class="ink" cx="' + x + '" cy="' + y + '" r="9"/>' + svgP("M" + (x - 5) + "," + y + " q2.5,-5 5,0 t5,0");
+  const gBat = (x, y) => svgP("M" + (x - 10) + "," + y + " H" + (x + 10) + " M" + (x - 5) + "," + (y + 7) + " H" + (x + 5));
+  function sineD(x0, x1, y, amp, per, ph) {
+    let d = "";
+    for (let x = x0; x <= x1; x += 2) d += (d ? " L" : "M") + x + "," + (y - amp * Math.sin(2 * Math.PI * (x - x0) / per + (ph || 0))).toFixed(1);
+    return d;
+  }
+  function humps(x0, x1, y, amp, per, full) {
+    let d = "";
+    for (let x = x0; x <= x1; x += 2) { const v = Math.sin(2 * Math.PI * (x - x0) / per); d += (d ? " L" : "M") + x + "," + (y - amp * (full ? Math.abs(v) : Math.max(0, v))).toFixed(1); }
+    return d;
+  }
+  // The bench's own test lamp: lit on a right answer, smoke on a wrong one.
+  const PROBE = '<circle class="lamp" cx="298" cy="22" r="9"/>' + svgP("M292,16 L304,28 M304,16 L292,28", "thin") +
+    '<g><circle class="smoke" cx="296" cy="10" r="4"/><circle class="smoke" cx="301" cy="8" r="3"/><circle class="smoke" cx="293" cy="6" r="3"/></g>';
+  const loop = (x0, x1, y0, y1) => svgP("M" + x0 + "," + y0 + " H" + x1 + " V" + y1 + " H" + x0 + " Z", "thin");
+
+  // Each drawing: { k: board glyph, alt: what it shows, svg: neutral base + '<g class="rv">' labels, facts: shown after }.
+  const BENCH_ART = {
+    lc: () => ({ k: "LC", alt: "A series circuit: AC source, inductor and capacitor",
+      svg: svgP("M40,40 V66 M40,84 V110 H240 V40 H196 M160,40 H126 M90,40 H40") + gAC(40, 75) + at(90, 40, 0, gL) + at(160, 40, 0, gC) +
+        svgP("M40,40 H90 M126,40 H160 M196,40 H240 V110", "flow") + svgT(108, 28, "L", "", "middle") + svgT(178, 28, "C", "", "middle") +
+        '<g class="rv">' + svgT(140, 74, "XL = XC", "lb", "middle") + svgT(140, 88, "they cancel: resonance", "sm", "middle") + svgT(140, 132, "series: Z very low · parallel tank: Z very high", "sm", "middle") + "</g>",
+      facts: ["At resonance the inductive and capacitive reactances are equal and cancel.", "Series LC at resonance: impedance very low. Parallel LC (a tank): very high.", "In an LC oscillator the tank's inductance and capacitance set the frequency."] }),
+    react: () => ({ k: "X", alt: "Axes of opposition against frequency, with an inductor and a capacitor",
+      svg: svgP("M40,25 V125 H262") + svgT(250, 140, "f →", "sm") + at(70, 18, 0, gL) + at(130, 18, 0, gC) +
+        '<g class="rv">' + svgP("M40,125 L250,40", "acc draw") + svgP("M50,28 Q62,112 250,118", "good draw") + svgT(252, 42, "XL", "lb") + svgT(252, 114, "XC", "lb") +
+        svgT(46, 36, "X (ohms)", "sm") + svgT(170, 62, "rises with f", "sm") + svgT(150, 106, "falls with f", "sm") + "</g>",
+      facts: ["Reactance (X) is the opposition to AC from inductance or capacitance. It is measured in ohms.", "Inductor: XL = 2πfL — it rises as the frequency rises.", "Capacitor: XC = 1 ÷ (2πfC) — it falls as the frequency rises."] }),
+    imp: () => ({ k: "Z", alt: "A source, an ammeter, a voltmeter and an unknown load",
+      svg: svgP("M40,40 V66 M40,84 V110 H240 V92 M240,58 V40 H119 M101,40 H40 M190,40 V66 M190,84 V110") + gAC(40, 75) +
+        '<circle class="ink" cx="110" cy="40" r="9"/>' + svgT(110, 44, "A", "", "middle") + '<circle class="ink" cx="190" cy="75" r="9"/>' + svgT(190, 79, "V", "", "middle") +
+        '<rect class="ink" x="228" y="58" width="24" height="34"/>' + svgT(240, 79, "?", "", "middle") +
+        '<g class="rv">' + svgT(30, 138, "Z = V ÷ I", "lb") + svgT(130, 138, "1/Z = admittance", "lb") + "</g>",
+      facts: ["Impedance is the ratio of voltage to current, Z = V ÷ I, in ohms.", "The inverse of impedance is admittance.", "Transformers, pi-networks and lengths of transmission line can all match impedances at RF."] }),
+    db: () => ({ k: "dB", alt: "Three power bars: one, twice and half as tall",
+      svg: svgP("M30,125 H270", "thin") + '<rect class="fillp" x="60" y="85" width="40" height="40"/><rect class="fillp" x="140" y="45" width="40" height="80"/><rect class="fillp" x="220" y="105" width="40" height="20"/>' +
+        svgT(80, 140, "P", "", "middle") + svgT(160, 140, "2 × P", "", "middle") + svgT(240, 140, "P ÷ 2", "", "middle") +
+        '<g class="rv">' + svgT(160, 38, "+3 dB", "lb", "middle") + svgT(240, 98, "−3 dB", "lb", "middle") + svgT(80, 78, "0 dB", "sm", "middle") + svgT(30, 22, "−1 dB: 20.6% lost", "lb") + "</g>",
+      facts: ["Doubling or halving power is about 3 dB.", "A 1 dB loss leaves 79.4% of the power: 20.6% is lost.", "dB = 10 × log₁₀(P2 ÷ P1)."] }),
+    par: () => ({ k: "R‖", alt: "A battery feeding three resistors in parallel",
+      svg: svgP("M40,40 V70 M40,78 V110 H230 M40,40 H230") + gBat(40, 70) + [130, 180, 230].map((x) => svgP("M" + x + ",40 V57 M" + x + ",93 V110") + at(x, 57, 90, gR)).join("") +
+        '<g class="rv">' + [130, 180, 230].map((x, i) => svgT(x + 8, 52, "I" + (i + 1) + "↓", "lb")).join("") + svgT(30, 138, "I = I1 + I2 + I3", "lb") + svgT(150, 138, "R total < the smallest", "lb") + "</g>",
+      facts: ["In parallel, the total current is the sum of the branch currents.", "Parallel resistors: 1 ÷ (1/R1 + 1/R2 + …), always less than the smallest. Two of them: product ÷ sum.", "Resistors in series simply add."] }),
+    power: () => ({ k: "P", alt: "A battery lighting a bulb, with its voltage and current",
+      svg: svgP("M40,40 V70 M40,78 V110 H200 V91 M200,59 V40 H40") + gBat(40, 70) + '<circle class="ink" cx="200" cy="75" r="16"/>' + svgP("M189,64 L211,86 M211,64 L189,86", "thin") +
+        svgT(20, 78, "E", "", "middle") + svgT(120, 32, "I →", "", "middle") +
+        '<g class="rv">' + svgT(20, 138, "P = E × I", "lb") + svgT(118, 138, "P = E² ÷ R", "lb") + svgT(222, 138, "P = I² × R", "lb") + "</g>",
+      facts: ["Power: P = E × I (volts × amps).", "With resistance: P = E² ÷ R, or P = I² × R.", "Convert first: 7 mA is 0.007 A; 1,250 Ω stays 1,250."] }),
+    sine: () => ({ k: "~", alt: "One sine wave on an axis",
+      svg: svgP("M20,75 H275", "thin") + svgP(sineD(30, 260, 75, 45, 115)) +
+        '<g class="rv">' + svgP("M30,30 H270 M30,120 H270", "thin dash") + svgP("M30,43.2 H270", "acc dash") + svgP("M266,30 V120", "good") +
+        svgT(34, 26, "peak", "sm") + svgT(150, 40, "RMS = 0.707 × peak", "lb", "middle") + svgT(262, 80, "p-p", "lb", "end") + "</g>",
+      facts: ["RMS = peak × 0.707 (peak = RMS × 1.414); peak-to-peak = 2 × peak.", "RMS is the AC value that heats a resistor the same as that DC voltage.", "PEP from peak-to-peak: halve it, × 0.707, square it, ÷ R.", "An unmodulated carrier: PEP equals average power (ratio 1.00)."] }),
+    xfmr: () => ({ k: "T", alt: "A transformer: primary and secondary windings on a core",
+      svg: gAC(50, 75) + svgP("M50,66 V40 H110 V52 M110,88 V110 H50 V84 M170,52 V40 H240 V57 M240,93 V110 H170 V88") + at(110, 52, 90, gL) + at(170, 88, -90, gL) +
+        svgP("M135,42 V108 M145,42 V108") + at(240, 57, 90, gR) + svgT(96, 30, "primary", "sm", "middle") + svgT(184, 30, "secondary", "sm", "middle") +
+        '<g class="rv">' + svgT(20, 136, "Es = Ep × Ns ÷ Np", "lb") + svgT(170, 136, "Z ratio = (turns)²", "lb") + svgP("M118,75 H162", "acc dash") + svgT(140, 70, "M", "sm", "middle") + "</g>",
+      facts: ["Secondary voltage = primary voltage × secondary turns ÷ primary turns. Mutual inductance couples the windings.", "Feed a step-down transformer backwards and it steps up by the same ratio.", "Impedance ratio = turns ratio squared, so turns ratio = √(Z1 ÷ Z2).", "In a step-up transformer the primary carries more current, so its wire is thicker."] }),
+    // ⚠ G5C13/G5C14 ask what to ADD to raise C or L: the two-pairs drawing would show the answer, so they get one of each.
+    combo: (id) => /^G5C1[34]$/.test(id) ? ({ k: "C+", alt: "One capacitor and one inductor",
+      svg: svgP("M40,55 H70 M106,55 H130 M160,55 H180 M216,55 H240") + at(70, 55, 0, gC) + at(180, 55, 0, gL) + svgT(150, 90, "add what, and how, to get more?", "sm", "middle") +
+        '<g class="rv">' + svgP("M58,55 V95 H118 V55", "acc") + at(70, 95, 0, gC) + svgT(88, 120, "C: add one in parallel", "lb", "middle") +
+          svgP("M240,55 H252", "acc") + at(252, 55, 0, gL) + svgT(232, 90, "L: add one in series", "lb", "middle") + "</g>",
+      facts: ["Capacitors in PARALLEL add, so to raise capacitance add a capacitor in parallel.", "Inductors in SERIES add, so to raise inductance add an inductor in series."] })
+    : ({ k: "C+", alt: "Two capacitors in parallel and two inductors in series",
+      svg: svgP("M40,40 V110 M110,40 V110 M40,55 H57 M93,55 H110 M40,95 H57 M93,95 H110") + at(57, 55, 0, gC) + at(57, 95, 0, gC) +
+        svgP("M150,75 H160 M232,75 H250") + at(160, 75, 0, gL) + at(196, 75, 0, gL) + svgT(75, 126, "parallel", "sm", "middle") + svgT(200, 100, "series", "sm", "middle") +
+        '<g class="rv">' + svgT(75, 30, "C in parallel: add", "lb", "middle") + svgT(200, 54, "L in series: add", "lb", "middle") + svgT(160, 140, "the other way round: product ÷ sum", "sm", "middle") + "</g>",
+      facts: ["Capacitors in PARALLEL add. In series: product ÷ sum, like parallel resistors.", "Inductors in SERIES add, like resistors. In parallel: product ÷ sum.", "More capacitance: add a capacitor in parallel. More inductance: add an inductor in series.", "Equal parts: in series C (or parallel L), divide one value by how many there are."] }),
+    battery: () => ({ k: "B", alt: "A 12-volt battery and a voltage scale",
+      svg: '<rect class="ink" x="50" y="50" width="100" height="60" rx="4"/><rect class="ink" x="64" y="42" width="14" height="8"/><rect class="ink" x="122" y="42" width="14" height="8"/>' +
+        svgT(71, 38, "−", "", "middle") + svgT(129, 38, "+", "", "middle") + svgT(100, 86, "12 V", "big", "middle") + svgP("M220,30 V125", "ink") +
+        [30, 49, 68, 87, 106, 125].map((y) => svgP("M215," + y + " H225", "thin")).join("") +
+        '<g class="rv">' + svgT(230, 34, "12.6 V full", "sm") + svgP("M212,96 H236", "bad") + svgT(238, 100, "10.5 V: stop", "lb") + svgT(40, 138, "low internal R → high current", "lb") + "</g>",
+      facts: ["Don't discharge a 12 V lead-acid battery below about 10.5 V.", "Low internal resistance lets a battery deliver a high discharge current."] }),
+    diode: () => ({ k: "D", alt: "A diode with current through it, and an LED",
+      svg: svgP("M40,60 H120 M120,45 L150,60 L120,75 Z M150,45 V75 M150,60 H230") + svgT(60, 86, "anode", "sm") + svgT(160, 86, "cathode", "sm") +
+        at(200, 112, 0, gD) + svgP("M218,104 l8,-8 M224,108 l8,-8", "thin") +
+        '<g class="rv">' + svgT(40, 24, "silicon ≈ 0.7 V", "lb") + svgT(160, 24, "germanium ≈ 0.3 V", "lb") + svgP("M60,40 H110", "good") + svgT(30, 120, "LED: forward biased", "lb") + "</g>",
+      facts: ["Forward threshold voltage: silicon about 0.7 V, germanium about 0.3 V.", "An LED emits light when forward biased."] }),
+    caps: () => ({ k: "C", alt: "An electrolytic capacitor and a ceramic disc capacitor",
+      svg: '<rect class="ink" x="60" y="30" width="44" height="70" rx="6"/>' + svgP("M68,30 V100", "thin") + svgP("M74,100 V125 M90,100 V125") + svgT(62, 26, "+", "sm") +
+        '<circle class="ink" cx="200" cy="60" r="26"/>' + svgP("M190,86 V125 M210,86 V125") +
+        '<g class="rv">' + svgT(82, 134, "electrolytic:", "lb", "middle") + svgT(82, 146, "big C, small size", "sm", "middle") + svgT(200, 134, "ceramic:", "lb", "middle") + svgT(200, 146, "low cost", "sm", "middle") + "</g>",
+      facts: ["Electrolytic: high capacitance for a given volume (and polarised).", "Low-voltage ceramic: comparatively low cost."] }),
+    parasitic: () => ({ k: "L*", alt: "A wire-wound resistor and an inductor",
+      svg: '<rect class="ink" x="40" y="50" width="90" height="26" rx="5"/>' + svgP("M20,63 H40 M130,63 H150") + svgP("M180,80 H190 M226,80 H240") + at(190, 80, 0, gL) +
+        '<g class="rv">' + svgP("M48,63 a4,8 0 1 1 8,0 a4,8 0 1 1 8,0 a4,8 0 1 1 8,0 a4,8 0 1 1 8,0 a4,8 0 1 1 8,0 a4,8 0 1 1 8,0 a4,8 0 1 1 8,0 a4,8 0 1 1 8,0 a4,8 0 1 1 8,0", "acc") +
+        svgT(85, 100, "a coil: inductance", "lb", "middle") + svgP("M184,80 V52 H199 M205,52 H232 V80", "acc dash") + svgP("M199,44 V60 M205,44 V60", "acc") +
+        svgT(210, 30, "stray C", "lb", "middle") + svgT(210, 110, "above self-resonance:", "sm", "middle") + svgT(210, 122, "acts as a capacitor", "lb", "middle") + "</g>",
+      facts: ["A wire-wound resistor is a coil: its inductance makes RF circuits unpredictable.", "Every inductor has capacitance between its turns; above its self-resonant frequency it becomes capacitive."] }),
+    transistor: () => ({ k: "Q", alt: "A bipolar transistor switching a lamp, and a MOSFET",
+      svg: '<circle class="ink" cx="120" cy="75" r="22"/>' + svgP("M110,62 V88 M70,75 H110 M110,69 L132,55 V30 M110,81 L132,95 V125") + svgP("M124,90 L132,95 L127,87", "ink") +
+        '<circle class="ink" cx="132" cy="22" r="7"/>' + svgP("M215,55 V95 M223,55 V95 M223,60 H245 M223,90 H245 M190,75 H215") +
+        '<g class="rv">' + svgT(20, 30, "on = saturation", "lb") + svgT(20, 44, "off = cutoff", "lb") + svgP("M219,100 V112", "acc") + svgT(219, 124, "thin oxide insulates the gate", "lb", "middle") + "</g>",
+      facts: ["A bipolar transistor used as a switch sits at saturation (on) or cutoff (off).", "MOSFET: the gate is separated from the channel by a thin insulating oxide."] }),
+    tube: () => ({ k: "V", alt: "A vacuum tube: cathode, two grids and a plate",
+      svg: '<rect class="ink" x="90" y="18" width="100" height="118" rx="46"/>' + svgP("M115,40 H165 M140,40 V18") + svgP("M112,68 H168 M112,90 H168", "ink dash") + svgP("M118,112 H162 M118,112 V140") + svgP("M112,90 H70 M112,68 H80") +
+        '<g class="rv">' + svgT(196, 44, "plate", "lb") + svgT(196, 66, "screen grid:", "lb") + svgT(196, 78, "cuts grid–plate C", "sm") + svgT(196, 94, "control grid:", "lb") + svgT(196, 106, "regulates electrons", "sm") + svgT(196, 122, "cathode", "lb") + "</g>",
+      facts: ["The control grid regulates the electron flow between cathode and plate.", "The screen grid reduces grid-to-plate capacitance."] }),
+    ferrite: () => ({ k: "Fe", alt: "A ferrite toroid with a winding, and a bead on a coax cable",
+      svg: '<ellipse class="ink" cx="80" cy="70" rx="40" ry="32"/><ellipse class="ink" cx="80" cy="70" rx="20" ry="14"/>' + [0, 1, 2, 3, 4].map((i) => svgP("M" + (52 + i * 7) + "," + (48 + (i % 2) * 2) + " l3,14", "acc")).join("") +
+        svgP("M170,72 H280", "ink") + svgP("M170,78 H280", "thin") + '<rect class="fillp" x="210" y="62" width="30" height="26" rx="4"/>' +
+        '<g class="rv">' + svgT(80, 120, "mix sets its", "lb", "middle") + svgT(80, 132, "frequency range", "lb", "middle") + svgT(238, 112, "bead: impedance to", "lb", "middle") + svgT(238, 124, "common-mode current", "lb", "middle") + svgT(80, 20, "field stays in the core", "sm", "middle") + "</g>",
+      facts: ["How ferrite performs at different frequencies is set by its mix (composition).", "A ferrite bead on coax puts impedance in the path of common-mode current on the shield.", "Toroids: large inductance in a small part, tuned to a frequency range, the field contained in the core."] }),
+    ic: () => ({ k: "IC", alt: "An integrated circuit chip and an amplifier triangle",
+      svg: '<rect class="ink" x="40" y="40" width="80" height="60" rx="4"/>' + [0, 1, 2, 3].map((i) => svgP("M" + (52 + i * 18) + ",40 v-10 M" + (52 + i * 18) + ",100 v10", "ink")).join("") +
+        svgP("M180,40 L240,70 L180,100 Z M160,55 H180 M160,85 H180 M240,70 H262") + svgT(186, 59, "−", "sm") + svgT(186, 89, "+", "sm") +
+        '<g class="rv">' + svgT(80, 130, "MMIC: Monolithic", "lb", "middle") + svgT(80, 142, "Microwave IC", "lb", "middle") + svgT(80, 22, "CMOS: low power vs TTL", "lb", "middle") + svgT(210, 124, "op-amp: analog", "lb", "middle") + "</g>",
+      facts: ["MMIC: Monolithic Microwave Integrated Circuit.", "CMOS uses much less power than TTL.", "An integrated-circuit operational amplifier is an analog device."] }),
+    // ⚠ The names and the GHz scale are answers (G6B04/07/11/12): before the answer, four unnamed plugs on a bare scale.
+    conn: () => {
+      const gx = (g) => 30 + 24 * g;
+      return { k: "N", alt: "Four RF connectors over a frequency scale",
+        svg: svgP("M30,128 H270", "thin") + svgT(30, 144, "DC", "sm", "middle") + svgT(276, 122, "f →", "sm", "end") +
+          [0, 1, 2, 3].map((i) => '<rect class="ink" x="8" y="' + (21 + i * 24) + '" width="14" height="12" rx="' + (i === 2 ? 2 : 5) + '"/>').join("") +
+          '<g class="rv">' + [1, 4, 10].map((g) => svgP("M" + gx(g) + ",124 V132", "thin") + svgT(gx(g), 144, g + " GHz", "sm", "middle")).join("") +
+          [[0.15, "RCA: low freq / DC"], [4, "BNC: to 4 GHz"], [6, "SMA: several GHz"], [10, "N: to 10 GHz, waterproof"]].map((b, i) =>
+            svgP("M" + gx(0) + "," + (27 + i * 24) + " H" + gx(b[0]), "good draw") + svgT(b[0] > 7 ? gx(b[0]) : gx(b[0]) + 5, 22 + i * 24 + (b[0] > 7 ? 0 : 8), b[1], "lb", b[0] > 7 ? "end" : "start")).join("") + "</g>",
+        facts: ["RCA phono: low-frequency or DC connections to a transceiver.", "BNC (50 Ω): low SWR up to about 4 GHz.", "Type N: moisture-resistant, useful to 10 GHz.", "SMA: small and threaded, for signals up to several GHz."] };
+    },
+    psu: () => ({ k: "PS", alt: "A power supply: transformer, rectifier, filter, bleeder resistor",
+      svg: gAC(22, 60) + svgP("M31,60 H44 M86,60 H100 M136,60 H160 M196,60 H226 V70 M226,104 V112 M242,60 V72 M242,90 V112") + at(44, 46, 90, gL) + at(86, 74, -90, gL) +
+        svgP("M62,44 V76 M68,44 V76") + at(100, 60, 0, gD) + at(160, 60, 0, gL) + at(226, 70, 90, gC) + at(242, 72, 90, gR) + svgP("M196,60 H270 M210,112 H270", "ink") +
+        '<g class="rv">' + svgT(40, 96, "AC in", "sm") + svgP(sineD(20, 80, 125, 10, 30)) + svgP(humps(100, 160, 125, 10, 30, false), "acc") + svgP(humps(170, 230, 125, 10, 30, true), "good") +
+          svgT(130, 145, "half-wave", "sm", "middle") + svgT(200, 145, "full-wave", "sm", "middle") + svgT(178, 36, "L + C filter", "lb", "middle") + svgT(256, 84, "bleeder", "sm") + "</g>",
+      facts: ["Half-wave rectifier: one diode, converts 180° of the cycle.", "Full-wave: two diodes and a center-tapped transformer, 360°; unfiltered it gives DC pulses at twice the AC frequency.", "The filter is capacitors and inductors; the bleeder resistor discharges the filter capacitors when power is removed.", "Switchmode supplies run at high frequency, so their parts can be smaller."] }),
+    symbols: () => ({ k: "?", alt: "A parts cabinet with seven numbered drawers",
+      svg: [1, 2, 3, 4, 5, 6, 7].map((n, i) => { const x = 30 + (i % 4) * 62, y = 30 + Math.floor(i / 4) * 52; return '<rect class="ink" x="' + x + '" y="' + y + '" width="54" height="42" rx="3"/>' + svgT(x + 8, y + 14, String(n), "sm"); }).join("") +
+        '<g class="rv">' + [[0, "FET"], [1, "NPN"], [4, "Zener"], [5, "solid-core", "transformer"], [6, "tapped", "inductor"]].map((p) => { const x = 30 + (p[0] % 4) * 62, y = 30 + Math.floor(p[0] / 4) * 52; return svgT(x + 27, y + 28, p[1], p[2] ? "sm" : "lb", "middle") + (p[2] ? svgT(x + 27, y + 38, p[2], "sm", "middle") : ""); }).join("") + "</g>",
+      facts: ["Figure G7-1: 1 field-effect transistor, 2 NPN junction transistor, 5 Zener diode, 6 solid-core transformer, 7 tapped inductor."] }),
+    amp: () => ({ k: "A", alt: "An amplifier and four classes, A, AB, B and C",
+      svg: svgP("M20,45 L70,75 L20,105 Z M8,75 H20 M70,75 H82") + ["A", "AB", "B", "C"].map((c, i) => svgT(110, 36 + i * 28, c, "lb", "end") + '<rect class="thin" x="118" y="' + (26 + i * 28) + '" width="110" height="14"/>').join("") +
+        '<g class="rv">' + [1, 0.7, 0.5, 0.3].map((f, i) => '<rect class="filla" x="118" y="' + (26 + i * 28) + '" width="' + (110 * f) + '" height="14" opacity=".55"/>').join("") +
+          svgT(232, 37, "100%", "sm") + svgT(232, 121, "most efficient", "sm") + svgT(20, 140, "efficiency = RF out ÷ DC in", "lb") + "</g>",
+      facts: ["Class A conducts 100% of the time. Class C conducts least and has the highest efficiency.", "Class C is fine for FM, not for SSB: a linear amplifier preserves the input waveform.", "Efficiency = RF output power ÷ DC input power.", "Neutralizing an amplifier eliminates self-oscillation."] }),
+    logic: () => ({ k: "&", alt: "An AND gate with two inputs, and a three-digit binary counter",
+      svg: svgP("M40,40 H70 A30,30 0 0 1 70,100 H40 Z M20,55 H40 M20,85 H40 M100,70 H120") + svgT(14, 58, "A", "sm", "end") + svgT(14, 88, "B", "sm", "end") +
+        [0, 1, 2].map((i) => '<rect class="ink" x="' + (170 + i * 30) + '" y="50" width="26" height="34" rx="3"/>' + svgT(183 + i * 30, 73, "0", "", "middle")).join("") +
+        '<g class="rv">' + svgT(20, 142, "A=1 and B=1 → 1; else 0", "lb") + svgT(215, 104, "000 … 111", "lb", "middle") + svgT(215, 118, "= 2³ = 8 states", "lb", "middle") + "</g>",
+      facts: ["AND gate: the output is high only when both inputs are high.", "n bits count 2ⁿ states: 3 bits = 8.", "A shift register is a clocked chain of circuits that passes data along one step at a time."] }),
+    // ⚠ G7B07 asks what an oscillator is made of: the base is a closed box, the inside comes with the answer.
+    osc: () => ({ k: "O", alt: "A box marked oscillator with a sine wave coming out",
+      svg: '<rect class="ink" x="40" y="40" width="110" height="74" rx="4"/>' + svgT(95, 54, "oscillator", "", "middle") + svgP("M150,78 H200") + svgP(sineD(205, 280, 78, 14, 37)) +
+        '<g class="rv">' + svgP("M60,64 L96,78 L60,92 Z M96,78 H130 V102 H48 V78 H60", "acc") + '<rect class="fillp" x="72" y="96" width="34" height="12"/>' +
+          svgT(89, 105, "filter", "sm", "middle") + svgT(160, 28, "amplifier + filter, fed back", "lb", "middle") + svgT(160, 134, "an LC tank sets the frequency", "lb", "middle") + "</g>",
+      facts: ["A sine-wave oscillator is an amplifier and a filter in a feedback loop.", "In an LC oscillator the tank's inductance and capacitance set the frequency."] }),
+    ssb: () => ({ k: "SB", alt: "A transmitter chain: microphone, two blocks, antenna; a carrier into the first block",
+      svg: '<circle class="ink" cx="24" cy="60" r="8"/>' + svgP("M32,60 H60 M120,60 H150 M210,60 H240 V30 M232,30 L240,20 L248,30") +
+        '<rect class="ink" x="60" y="44" width="60" height="32"/><rect class="ink" x="150" y="44" width="60" height="32"/>' + gAC(90, 112) + svgP("M90,103 V76") +
+        svgT(90, 64, "1", "", "middle") + svgT(180, 64, "2", "", "middle") +
+        '<g class="rv">' + svgT(90, 24, "balanced mod.", "lb", "middle") + svgT(90, 36, "→ DSB, no carrier", "sm", "middle") + svgT(180, 24, "filter", "lb", "middle") + svgT(180, 36, "→ one sideband", "sm", "middle") +
+          svgT(150, 136, "receiver: product detector → audio", "lb", "middle") + "</g>",
+      facts: ["A balanced modulator produces double-sideband RF with the carrier suppressed.", "A filter then selects one sideband.", "In an SSB receiver a product detector extracts the audio."] }),
+    filter: () => ({ k: "F", alt: "A band-pass filter's response curve",
+      svg: svgP("M30,20 V130 H280") + svgP("M30,124 C80,124 90,40 120,36 L190,36 C220,40 230,124 280,124", "ink") + svgT(276, 144, "f", "sm") +
+        '<g class="rv">' + svgP("M30,24 H280", "thin dash") + svgP("M30,52 H280", "acc dash") + svgP("M100,52 V130 M210,52 V130", "thin dash") + svgP("M100,60 H210", "good") +
+          svgT(36, 33, "insertion loss", "sm") + svgT(155, 74, "bandwidth", "lb", "middle") + svgT(276, 48, "−3 dB half power", "lb", "end") + svgT(250, 118, "ultimate rejection", "sm", "end") + "</g>",
+      facts: ["Insertion loss: the filter's attenuation inside its passband.", "Cutoff frequency: where the output falls to half power (−3 dB).", "A band-pass filter's bandwidth is measured between the upper and lower half-power points.", "Ultimate rejection: the most it can reject outside the passband.", "DSP filters: a wide range of bandwidths and shapes."] }),
+    sdr: () => ({ k: "IQ", alt: "The I signal of a software-defined radio",
+      svg: svgP("M20,75 H280", "thin") + svgP(sineD(30, 270, 75, 38, 120)) + svgT(24, 30, "I", "lb") +
+        '<g class="rv">' + svgP(sineD(30, 270, 75, 38, 120, Math.PI / 2), "acc draw") + svgT(24, 44, "Q", "lb") + svgP("M60,130 H90", "good") + svgT(75, 124, "90°", "lb", "middle") + svgT(100, 144, "I/Q: any modulation in software", "lb") + "</g>",
+      facts: ["The I and Q signals of an SDR are 90° apart.", "With I/Q, software can create every type of modulation; filtering, detection and modulation are all done in software.", "A direct digital synthesizer: variable output frequency with crystal stability."] }),
+  };
+  // Which drawing a question gets. Exact ids first; a new pool's unknown ids fall back by group.
+  const BENCH_MAP = [
+    [/^G5A(01|12)$|^G7B09$/, "lc"], [/^G5A(0[2-6]|09|11)$/, "react"], [/^G5A(07|08|10)$/, "imp"],
+    [/^G5B(01|10)$/, "db"], [/^G5B02$|^G5C0[34]$/, "par"], [/^G5B(0[345]|12)$/, "power"], [/^G5B(0[6-9]|1[134])$/, "sine"],
+    [/^G5C(0[12567])$|^G7C03$/, "xfmr"], [/^G5C(0[89]|1[0-4])$/, "combo"],
+    [/^G6A0[12]$/, "battery"], [/^G6A0[35]$|^G6B08$/, "diode"], [/^G6A0[48]$/, "caps"], [/^G6A(06|11)$/, "parasitic"],
+    [/^G6A0[79]$/, "transistor"], [/^G6A1[02]$/, "tube"], [/^G6B(0[15]|10)$/, "ferrite"], [/^G6B0[236]$/, "ic"], [/^G6B(0[47]|1[12])$/, "conn"],
+    [/^G7A0[1-8]$/, "psu"], [/^G7A(09|1[0-3])$/, "symbols"], [/^G7B(0[1248]|1[01])$/, "amp"], [/^G7B0[356]$/, "logic"], [/^G7B07$/, "osc"],
+    [/^G7C0[124]$/, "ssb"], [/^G7C(0[67]|1[234])$/, "filter"], [/^G7C(0[589]|1[01])$/, "sdr"],
+  ];
+  const BENCH_GROUP = { G5A: "react", G5B: "power", G5C: "combo", G6A: "caps", G6B: "ic", G7A: "psu", G7B: "amp", G7C: "filter" };
+  const benchKind = (id) => { const m = BENCH_MAP.find((r) => r[0].test(id)); return m ? m[1] : BENCH_GROUP[id.slice(0, 3)] || "power"; };
+
+  // ---- Skip: the ionosphere, side on ----
+  const EARTH = { cx: 160, cy: 600, r: 480 };
+  const arcPt = (r, th) => [+(EARTH.cx + r * Math.sin(th)).toFixed(1), +(EARTH.cy - r * Math.cos(th)).toFixed(1)];
+  const arcD = (r, a, b) => { const p = arcPt(r, a), q = arcPt(r, b); return "M" + p + " A" + r + "," + r + " 0 0 1 " + q; };
+  const LAYERS = [["D", 494], ["E", 508], ["F1", 530], ["F2", 554]];
+  const SKIP_GOAL = 6, TH0 = -0.3, TH1 = 0.3;
+  function hopD(i, apexR) {
+    const st = (TH1 - TH0) / SKIP_GOAL, p = arcPt(EARTH.r, TH0 + i * st), q = arcPt(EARTH.r, TH0 + (i + 1) * st), a = arcPt(apexR, TH0 + (i + 0.5) * st);
+    const c = [2 * a[0] - (p[0] + q[0]) / 2, 2 * a[1] - (p[1] + q[1]) / 2];
+    return "M" + p + " Q" + c.map((v) => v.toFixed(1)) + " " + q;
+  }
+  const SKIP_ART = {
+    sun: { alt: "the Sun", svg: () => '<circle cx="30" cy="26" r="15" fill="var(--accent)" opacity=".8"/><circle cx="25" cy="22" r="2.4" fill="var(--ink-2)"/><circle cx="34" cy="30" r="1.8" fill="var(--ink-2)"/>' +
+        svgP("M48,30 L96,58", "acc dash") + svgT(56, 22, "flare: UV + X-rays in ~8 min", "lb") + svgT(56, 34, "CME: 15 hours to days", "sm"),
+      facts: ["More sunspots: higher usable frequencies, better long-distance HF.", "A flare's UV and X-rays arrive in about 8 minutes; a coronal mass ejection takes 15 hours to several days.", "The Sun's surface turns in 26–28 days, so conditions repeat on that cycle.", "Solar flux index: solar radiation at 10.7 cm. At low solar activity 15, 12 and 10 m are least reliable; 20 m works worldwide by day at any point in the cycle."] },
+    geomag: { alt: "Earth's magnetic field and an aurora", svg: () => '<circle class="ink" cx="284" cy="34" r="16"/>' + svgP("M284,18 C250,22 250,46 284,50 M284,18 C318,22 318,46 284,50 M284,18 C262,26 262,42 284,50 M284,18 C306,26 306,42 284,50", "thin") +
+        svgP("M272,14 q4,-6 8,0 t8,0 t8,0", "good") + svgT(262, 30, "K-index: short-term", "lb", "end") + svgT(262, 44, "A-index: long-term", "lb", "end"),
+      facts: ["A geomagnetic storm is a temporary disturbance of Earth's magnetic field; it degrades high-latitude HF.", "K-index: short-term stability of the field. A-index: long-term stability.", "Auroras from high geomagnetic activity can reflect VHF signals.", "Charged particles from the Sun disturb HF communication."] },
+    muf: { alt: "three frequencies leaving the station", svg: () => { const s = arcPt(EARTH.r, TH0); return svgP("M" + s + " L" + [s[0] + 40, 14], "bad dash") + svgT(s[0] + 42, 16, "above MUF: lost to space", "lb") +
+        svgP("M" + s + " Q" + [s[0] + 30, 40] + " " + arcPt(EARTH.r, TH0 + 0.12), "good") + svgT(s[0] + 36, 62, "LUF to MUF: back to Earth", "lb") +
+        svgP("M" + s + " L" + arcPt(496, TH0 + 0.035), "bad") + svgT(s[0] - 4, 132, "below LUF: absorbed", "lb"); },
+      facts: ["MUF: the Maximum Usable Frequency between two stations; LUF: the Lowest Usable Frequency.", "Below the MUF and above the LUF, waves are refracted back to Earth. Least attenuation: just below the MUF.", "Below the LUF signals are attenuated before reaching the destination; if the LUF is above the MUF there is no skywave path.", "Critical frequency: the highest frequency refracted back at a given incidence angle."] },
+    hop: { alt: "an F2 hop and an E hop", svg: () => svgP(hopD(0, 510), "acc") + svgT(60, 112, "E ≤ 1,200 mi", "lb") + svgT(76, 26, "F2 ≤ 2,500 mi: highest, longest hop", "lb"),
+      facts: ["One F2 hop covers up to about 2,500 miles — F2 is the highest region, so its skip is longest.", "One E hop covers up to about 1,200 miles."] },
+    path: { alt: "short and long path round the globe", svg: () => '<circle class="ink" cx="284" cy="38" r="20"/><circle cx="270" cy="32" r="2.5" fill="var(--ink)"/><circle cx="298" cy="44" r="2.5" fill="var(--ink)"/>' +
+        svgP("M270,32 Q284,30 298,44", "good") + svgP("M270,32 C250,70 320,70 298,44", "acc dash") + svgT(306, 76, "short + long path: an echo", "lb", "end"),
+      facts: ["A signal arriving by both short path and long path is heard with a slightly delayed echo."] },
+    spots: { alt: "automated receivers reporting your signal", svg: () => [0.05, 0.13, 0.21, 0.27].map((t) => { const p = arcPt(EARTH.r, t); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="var(--good)"/>'; }).join("") +
+        svgT(150, 140, "receiving networks report who hears you", "lb", "middle"),
+      facts: ["To check propagation from your station, use a network of automated receiving stations on the internet that shows where and how strongly you are heard."] },
+    dlayer: { alt: "the D region", hl: "D", svg: () => svgT(140, 104, "D: lowest, absorbs below 10 MHz by day", "lb", "middle"),
+      facts: ["The D region is closest to Earth.", "By day it absorbs signals below about 10 MHz, which is why 160, 80, 60 and 40 m are poor for distance in daylight.", "A sudden ionospheric disturbance disrupts the lower frequencies more than the higher ones."] },
+    angle: { alt: "takeoff angles", svg: () => { const s = arcPt(EARTH.r, TH0); return svgP("M" + s + " Q" + [s[0] + 22, 30] + " " + arcPt(EARTH.r, TH0 + 0.09), "good") + svgP("M" + s + " L" + [s[0] + 12, 12], "bad dash") +
+        svgT(s[0] + 16, 16, "steeper than the critical angle: escapes", "lb"); },
+      facts: ["Critical angle: the highest takeoff angle that still returns a radio wave to Earth."] },
+    scatter: { alt: "the skip zone", svg: () => { const a = arcPt(EARTH.r + 6, TH0 + 0.02), b = arcPt(EARTH.r + 6, TH0 + 0.095); return svgP("M" + a + " L" + b, "acc") +
+        [0.04, 0.06, 0.08].map((t) => { const p = arcPt(EARTH.r + 40, t + TH0); return svgP("M" + p + " q3,6 0,12 t0,12", "thin"); }).join("") + svgT(a[0], a[1] + 16, "skip zone: scatter, weak, fluttery", "lb"); },
+      facts: ["Scatter lets you hear signals in the transmitting station's skip zone.", "They are weak (only a little energy is scattered there), have a fluttering sound, and sound distorted because they arrive by several paths."] },
+    nvis: { alt: "a steep ray straight up and down", svg: () => { const s = arcPt(EARTH.r, TH0), e = arcPt(EARTH.r, TH0 + 0.025); return svgP("M" + s + " Q" + [s[0] + 5, -10] + " " + e, "acc") + svgT(s[0] + 14, 26, "NVIS: high angle, short range", "lb"); },
+      facts: ["Near vertical incidence skywave: short-distance MF or HF propagation at high elevation angles."] },
+    noise: { alt: "a thunderstorm", svg: () => svgP("M250,20 L240,44 L250,44 L238,70", "acc") + svgT(306, 84, "summer static on low HF", "lb", "end"),
+      facts: ["The lower HF bands in summer: high levels of atmospheric noise or static."] },
+  };
+  const SKIP_MAP = [
+    [/^G3A02$|^G3C(01|05|11)$/, "dlayer"], [/^G3A(0[13457]|1[014])$/, "sun"], [/^G3A(0[689]|1[23])$/, "geomag"],
+    [/^G3B01$/, "path"], [/^G3B04$/, "spots"], [/^G3B(09|10)$|^G3C03$/, "hop"], [/^G3B12$/, "noise"], [/^G3B|^G3C02$/, "muf"],
+    [/^G3C04$/, "angle"], [/^G3C(0[6-9])$/, "scatter"], [/^G3C10$/, "nvis"],
+  ];
+  const skipKind = (id) => { const m = SKIP_MAP.find((r) => r[0].test(id)); return m ? m[1] : id.startsWith("G3A") ? "sun" : "dlayer"; };
+  function skipSVG(hops, opts) {
+    const o = opts || {}, art = o.kind ? SKIP_ART[o.kind] : null;
+    let h = '<svg class="scene skip' + (o.shown ? " shown" : "") + '" viewBox="0 0 320 160" role="img" aria-label="' + esc("The ionosphere side on: " + hops + " of " + SKIP_GOAL + " hops to the distant station" + (art && o.shown ? "; showing " + art.alt : "")) + '">';
+    h += '<rect class="sky" x="0" y="0" width="320" height="160" opacity=".5"/>';
+    h += LAYERS.map((l) => '<path class="layer' + (art && art.hl === l[0] && o.shown ? " hl" : "") + '" d="' + arcD(l[1], -0.36, 0.36) + '"/>').join("");
+    h += '<path class="earth" d="' + arcD(EARTH.r, -0.36, 0.36) + ' L330,170 L-10,170 Z"/>';
+    const s = arcPt(EARTH.r, TH0), g = arcPt(EARTH.r, TH1);
+    h += svgP("M" + s + " v-12 M" + (s[0] - 4) + "," + (s[1] - 12) + " h8", "ink") + svgP("M" + g + " v-12 M" + (g[0] - 4) + "," + (g[1] - 12) + " h8", "ink");
+    h += svgT(s[0], s[1] + 14, "you", "sm", "middle") + svgT(g[0], g[1] + 14, "DX", "sm", "middle");
+    for (let i = 0; i < Math.min(hops, SKIP_GOAL); i++) h += '<path class="hop' + (o.fresh && i === hops - 1 ? " new" : "") + '" d="' + hopD(i, LAYERS[3][1]) + '"/>';
+    if (o.fizz) { const p = arcPt(EARTH.r, TH0 + Math.min(hops, SKIP_GOAL - 1) * (TH1 - TH0) / SKIP_GOAL), q = arcPt(496, TH0 + (Math.min(hops, SKIP_GOAL - 1) + 0.25) * (TH1 - TH0) / SKIP_GOAL);
+      h += svgP("M" + p + " L" + q, "fizz") + svgP("M" + (q[0] - 4) + "," + (q[1] - 4) + " l8,8 M" + (q[0] + 4) + "," + (q[1] - 4) + " l-8,8", "bad"); }
+    if (hops >= SKIP_GOAL) h += svgT(g[0] - 6, g[1] - 22, "QSL!", "big", "end");
+    if (art) h += '<g class="rv">' + LAYERS.map((l) => { const p = arcPt(l[1], -0.345); return svgT(p[0] + 2, p[1] + 3, l[0], "sm"); }).join("") + art.svg() + "</g>";
+    return h + "</svg>";
+  }
+
+  // ---- The Shack: a memory palace, one place per section ----
+  // Walk order goes round the room, so a walk always visits the places in the same sequence —
+  // that fixed route is what turns a place into a cue (method of loci).
+  const SHACK = {
+    G1: { name: "the licence on the wall", box: [6, 8, 66, 56] },
+    G3: { name: "the window", box: [80, 6, 78, 70] },
+    G5: { name: "the whiteboard", box: [164, 8, 92, 64] },
+    G9: { name: "the antenna outside", box: [262, 4, 94, 84] },
+    G0: { name: "the safety corner", box: [306, 118, 52, 112] },
+    G8: { name: "the monitor", box: [246, 86, 58, 50] },
+    G2: { name: "the operating position", box: [196, 100, 50, 106] },
+    G7: { name: "the transceiver", box: [120, 98, 74, 40] },
+    G4: { name: "the test bench", box: [4, 96, 108, 60] },
+    G6: { name: "the parts drawers", box: [8, 160, 100, 64] },
+  };
+  const SHACK_ORDER = ["G1", "G3", "G5", "G9", "G0", "G8", "G2", "G7", "G4", "G6"];
+  const shackSubs = () => SHACK_ORDER.filter((s) => P.subs.some((x) => x.id === s));
+  const subTitle = (s) => (P.subs.find((x) => x.id === s) || {}).title || s;
+  const subP = (s) => { const gs = GROUPS.filter((g) => g.id.slice(0, 2) === s); return gs.length ? gs.reduce((t, g) => t + groupP(g.id), 0) / gs.length : 0; };
+  // A note goes up where a question has been missed at least twice and is still not known.
+  const stickies = (s) => ORDER.filter((it) => it.sub === s && state.cards[it.id] && state.cards[it.id].w >= 2 && pOf(it.id) < WORKED_P)
+    .sort((a, b) => state.cards[b.id].w - state.cards[a.id].w);
+  const SHACK_ART = {
+    G1: '<rect class="ink" x="14" y="16" width="50" height="38"/><rect class="thin" x="19" y="21" width="40" height="28"/>' + svgP("M25,30 H53 M25,36 H49 M25,42 H45", "thin") + '<circle cx="50" cy="44" r="4" fill="var(--accent)"/>',
+    G3: '<rect class="sky" x="88" y="14" width="62" height="54"/><rect class="ink" x="88" y="14" width="62" height="54"/>' + svgP("M119,14 V68 M88,41 H150", "thin") + '<circle cx="104" cy="28" r="7" fill="var(--accent)" opacity=".85"/>' +
+      svgP("M126,52 q6,-6 12,0 t12,0", "thin"),
+    G5: '<rect class="ink" x="170" y="14" width="80" height="50" rx="2"/>' + svgT(178, 32, "E = I × R", "sm") + svgT(178, 46, "P = E × I", "sm") + svgP(sineD(178, 240, 56, 4, 20), "acc"),
+    G9: '<rect class="sky" x="268" y="10" width="82" height="72"/><rect class="ink" x="268" y="10" width="82" height="72"/>' + svgP("M309,78 L300,30 M309,78 L318,30 M300,30 L318,30 M303,46 L315,46 M302,62 L316,62 M301,30 L316,46 M317,46 L302,62", "thin") +
+      svgP("M309,30 V20 M286,22 H332", "ink") + svgP("M350,60 C356,70 356,90 350,100", "ink"),
+    G0: '<rect x="326" y="186" width="16" height="36" rx="5" fill="var(--bad)" opacity=".85"/>' + svgP("M330,186 V180 H340 M340,182 l6,-4", "ink") + '<rect class="ink" x="314" y="126" width="30" height="40" rx="2"/>' + svgP("M320,136 H338 M320,146 H338 M320,156 H338", "thin") +
+      svgP("M350,100 V214 M344,214 H356 M346,218 H354", "ink"),
+    G8: '<rect class="ink" x="252" y="92" width="48" height="34" rx="2"/>' + [0, 1, 2, 3, 4].map((i) => svgP("M256," + (98 + i * 6) + " H296", "thin")).join("") + svgP("M266,100 V122 M282,98 V120", "acc") + svgP("M276,126 V134 M266,134 H286", "ink"),
+    G2: svgP("M206,134 V114 M200,114 H212", "ink") + '<circle class="ink" cx="206" cy="110" r="4"/>' + svgP("M222,132 H240 M228,132 L236,126", "ink") +
+      '<rect class="ink" x="204" y="150" width="34" height="8" rx="3"/>' + svgP("M221,158 V188 M208,190 H234 M206,150 V126 H214", "ink"),
+    G7: '<rect class="ink" x="126" y="104" width="62" height="30" rx="3"/><rect class="fillp" x="132" y="109" width="26" height="10"/>' + '<circle class="ink" cx="172" cy="119" r="7"/>' + svgP("M134,126 H156", "thin"),
+    G4: svgP("M8,150 H108 M14,150 V160 M102,150 V160", "ink") + '<rect class="ink" x="16" y="114" width="46" height="34" rx="2"/>' + svgP(sineD(22, 56, 129, 7, 17), "good") +
+      '<rect class="ink" x="72" y="122" width="24" height="26" rx="3"/><circle class="thin" cx="84" cy="132" r="5"/>',
+    G6: '<rect class="ink" x="14" y="164" width="88" height="56" rx="2"/>' + [0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => '<rect class="thin" x="' + (18 + c * 21) + '" y="' + (168 + r * 17) + '" width="18" height="13"/>').join("")).join(""),
+  };
+  function shackSVG(opts) {
+    const o = opts || {}, open = openFn(), subs = shackSubs();
+    const vb = o.zoom ? (() => { const b = SHACK[o.zoom].box; return [b[0] - 8, b[1] - 8, b[2] + 16, b[3] + 16]; })() : [0, 0, 360, 236];
+    let h = '<svg class="scene shack" viewBox="' + vb.join(" ") + '" role="img" aria-label="' + esc(o.zoom ? "The shack: " + SHACK[o.zoom].name : "The shack: one place in the room for each section") + '">';
+    h += '<rect x="0" y="0" width="360" height="236" fill="var(--panel)"/><rect x="0" y="168" width="360" height="68" fill="var(--panel-2)" opacity=".6"/>' + svgP("M0,168 H360", "thin");
+    h += svgP("M118,138 H300 M126,138 V200 M292,138 V200", "ink");                // the desk
+    h += svgP("M318,96 C330,96 344,92 350,84", "thin");                              // coax in from the window
+    for (const s of subs) {
+      const b = SHACK[s].box, lock = !open(s), notes = lock ? [] : stickies(s), gp = subP(s);
+      const lbl = s + " " + subTitle(s) + ", " + SHACK[s].name + (lock ? ", not open yet" : ", " + Math.round(gp * 100) + "%" + (notes.length ? ", " + notes.length + " note" + (notes.length === 1 ? "" : "s") : ""));
+      h += '<g class="hot' + (lock ? " locked" : "") + (o.cur === s ? " cur" : "") + '"' + (o.interactive ? ' data-shack="' + s + '" tabindex="0" role="button" aria-label="' + esc(lbl) + '"' : "") + ">" +
+        '<rect class="hit" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '"/>' + SHACK_ART[s] +
+        '<rect class="tagbg ' + (lock ? "" : bandClass(gp)) + '" x="' + (b[0] + 2) + '" y="' + (b[1] + b[3] - 13) + '" width="20" height="11" rx="2"/>' + svgT(b[0] + 12, b[1] + b[3] - 4.5, s, "sm", "middle") +
+        notes.slice(0, 3).map((n, i) => '<rect class="sticky" x="' + (b[0] + b[2] - 12 - i * 9) + '" y="' + (b[1] + 2 + (i % 2) * 2) + '" width="9" height="9" transform="rotate(' + (i % 2 ? 6 : -5) + " " + (b[0] + b[2] - 8 - i * 9) + " " + (b[1] + 6) + ')"/>').join("") +
+        (lock ? svgP("M" + (b[0] + b[2] / 2 - 5) + "," + (b[1] + b[3] / 2) + " h10 v8 h-10 z M" + (b[0] + b[2] / 2 - 3) + "," + (b[1] + b[3] / 2) + " v-4 a3,3 0 0 1 6,0 v4", "ink") : "") + "</g>";
+    }
+    return h + "</svg>";
+  }
+  let shackView = null;                                  // null | "room" | a section id (zoomed in)
+  function shackWalk(n) {
+    const open = openFn(), subs = shackSubs().filter((s) => open(s));
+    if (!subs.length) return [];
+    const per = Math.ceil(n / subs.length), lists = subs.map((s) => weakFrom(ORDER.filter((it) => it.sub === s), per));
+    const q = [];
+    for (let lap = 0; q.length < n && lap < per; lap++) for (const l of lists) if (l[lap] && q.length < n) q.push(l[lap]);
+    return q;
+  }
+  function shackRoomHTML() {
+    const open = openFn(), subs = shackSubs(), nOpen = subs.filter((s) => open(s)).length;
+    const notes = subs.filter((s) => open(s)).reduce((t, s) => t + stickies(s).length, 0);
+    let h = '<div class="view"><div class="game-top"><span class="rank-name">The Shack</span><span class="rank-meta">' + nOpen + " of " + subs.length + " places open · " + notes + " note" + (notes === 1 ? "" : "s") + " on the walls</span></div>";
+    h += '<p class="lede">Every section lives in one place in this room. Study a section in the same spot each time and the spot becomes a cue: on exam day, picture the whiteboard and the G5 answers come with it. A note goes up wherever a question keeps beating you.</p>';
+    h += '<div class="exam-nav" style="margin:0"><button type="button" class="btn" data-game="shack-walk"' + (nOpen ? "" : " disabled") + '>Walk the room</button><span class="meta">one question in each open place, always in the same order round the room</span></div>';
+    h += '<div class="scene-wrap">' + shackSVG({ interactive: true }) + "</div>";
+    h += '<div class="shack-list">' + subs.map((s) => {
+      const lock = !open(s), n = lock ? 0 : stickies(s).length;
+      return '<button type="button" data-shack="' + s + '"' + (lock ? " disabled" : "") + "><b>" + s + "</b>" + esc(SHACK[s].name.replace(/^the /, "")) +
+        "<small>" + esc(subTitle(s)) + " · " + (lock ? "opens when you reach " + s : Math.round(subP(s) * 100) + "%" + (n ? " · " + n + " note" + (n === 1 ? "" : "s") : "")) + "</small></button>";
+    }).join("") + "</div>";
+    h += '<div class="exam-nav"><button type="button" class="btn ghost" data-game="home">Back to the game</button></div>';
+    return h + "</div>";
+  }
+  function shackAreaHTML(s) {
+    const notes = stickies(s), gs = GROUPS.filter((g) => g.id.slice(0, 2) === s);
+    let h = '<div class="view"><div class="game-top"><span class="rank-name">' + s + " · " + esc(SHACK[s].name.replace(/^the /, "")) + '</span><span class="rank-meta">' + esc(subTitle(s)) + " · " + Math.round(subP(s) * 100) + "%</span></div>";
+    h += '<div class="scene-wrap">' + shackSVG({ zoom: s, cur: s }) + "</div>";
+    h += '<div class="exam-nav" style="margin:0"><button type="button" class="btn" data-game="shack-sub" data-sub="' + s + '">Study here</button><span class="meta">the 10 weakest questions of ' + s + "</span></div>";
+    h += '<div class="shack-list">' + gs.map((g) => '<button type="button" data-game="shack-group" data-g="' + g.id + '"><b>' + g.id + "</b>" + Math.round(groupP(g.id) * 100) + "%<small>" + esc(g.title.length > 90 ? g.title.slice(0, 88) + "…" : g.title) + "</small></button>").join("") + "</div>";
+    if (notes.length) h += '<div><p class="eyebrow">Notes on ' + esc(SHACK[s].name) + "</p><div class=\"stickies\">" + notes.slice(0, 6).map((it) =>
+      '<div class="stk"><span class="qid">' + it.id + "</span>" + esc(it.text) + "<br><b>" + esc(it.answers[it.c]) + "</b></div>").join("") + "</div></div>";
+    h += '<div class="exam-nav"><button type="button" class="btn ghost" data-game="shack-room">Back to the room</button></div>';
+    return h + "</div>";
+  }
+
+  // ---- the shared round: a scene above the ordinary card ----
+  function sceneHTML() {
+    const it = run.queue[run.i], ans = run.answered, mode = run.cfg.scene;
+    if (mode === "bench") {
+      const k = benchKind(it.id), a = BENCH_ART[k](it.id);
+      let h = '<div class="scene-wrap"><svg class="scene bench' + (ans ? " shown" + (run.lastOk ? " lit" : " fried") : "") + '" viewBox="0 0 320 150" role="img" aria-label="' + esc(a.alt) + '">' + a.svg + PROBE + "</svg>";
+      if (ans) h += '<ul class="scene-cap">' + a.facts.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>";
+      return h + '<div class="board" aria-label="' + run.right + ' parts fitted">' + benchBoard() + "</div></div>";
+    }
+    if (mode === "skip") {
+      const k = skipKind(it.id), hops = run.right;
+      let h = '<div class="scene-wrap">' + skipSVG(hops, { kind: k, shown: ans, fresh: ans && run.lastOk, fizz: ans && !run.lastOk });
+      if (ans) h += '<ul class="scene-cap">' + SKIP_ART[k].facts.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>";
+      else h += '<p class="scene-cap">' + (hops >= SKIP_GOAL ? "Contact made. Every right answer now is a bonus hop." : SKIP_GOAL - hops + " more hop" + (SKIP_GOAL - hops === 1 ? "" : "s") + " to the DX station. A miss dies in the D region.") + "</p>";
+      return h + "</div>";
+    }
+    const s = it.sub, note = stickies(s).some((x) => x.id === it.id);
+    return '<div class="scene-wrap">' + shackSVG({ zoom: s, cur: s }) + '<p class="scene-cap">' + s + " · " + esc(SHACK[s].name) + (note ? " · this one has a note on it" : "") +
+      (run.shack && run.shack.walk ? " · stop " + (run.i + 1) + " of " + run.queue.length : "") + "</p></div>";
+  }
+  function benchBoard() {
+    let h = "";
+    for (let i = 0; i < run.n; i++) {
+      const m = run.marks[i];
+      h += '<span class="slot' + (m ? (m.ok ? " ok" : " no") : "") + '">' + (m ? (m.ok ? esc(m.k) : "×") : "") + "</span>";
+    }
+    return h;
+  }
+  function sceneEndHTML() {
+    const mode = run.cfg.scene;
+    if (mode === "bench") {
+      const ok = run.right >= Math.ceil(run.n * 0.7);
+      return '<div class="scene-wrap"><div class="board">' + benchBoard() + '</div><p class="scene-cap">' + (ok ? "The rig powers up: " + run.right + " of " + run.n + " parts fitted." : run.right + " of " + run.n + " parts fitted. It needs " + Math.ceil(run.n * 0.7) + " to power up.") + "</p></div>";
+    }
+    if (mode === "skip") return '<div class="scene-wrap">' + skipSVG(run.right, {}) + '<p class="scene-cap">' + (run.right >= SKIP_GOAL ? "Worked the DX station in " + (run.marks.findIndex((m, i) => run.marks.slice(0, i + 1).filter((x) => x.ok).length >= SKIP_GOAL) + 1) + " questions." : run.right + " of " + SKIP_GOAL + " hops. The DX station is still out there.") + "</p></div>";
+    return "";
+  }
+  function drawnStart(mode, b) {
+    if (mode === "bench" || mode === "skip") {
+      const items = drawnItems(mode);
+      if (items.length < 4) return;
+      startRun(mode, weakFrom(items, 10));
+    } else if (mode === "shack-walk") {
+      const q = shackWalk(10);
+      if (q.length) startRun("shack", q, { shack: { walk: true } });
+    } else if (mode === "shack-sub") {
+      const s = b.dataset.sub;
+      startRun("shack", weakFrom(ORDER.filter((it) => it.sub === s), 10), { shack: { sub: s } });
+    } else if (mode === "shack-group") {
+      const g = b.dataset.g;
+      startRun("shack", weakFrom(byGroup.get(g) || [], 8), { shack: { sub: g.slice(0, 2), g } });
+    }
+  }
+  function drawnTilesHTML() {
+    if (!drawnPool()) return "";
+    const g = state.game, open = openFn(), best = (m) => (g.best[m] ? "Best " + g.best[m].s.toLocaleString() + " · " : "");
+    const nb = drawnItems("bench").length, ns = drawnItems("skip").length, subs = shackSubs(), nOpen = subs.filter((s) => open(s)).length;
+    const tile = (act, tag, name, blurb, pb, off) => '<button type="button" class="mode drawn" data-game="' + act + '"' + (off ? " disabled" : "") + '><span class="tag">' + tag + "</span><b>" + name + "</b><p>" + blurb + '</p><span class="pb">' + pb + "</span></button>";
+    return '<div><p class="eyebrow" style="margin-bottom:8px">Drawn</p><div class="modes">' +
+      tile("bench", "10 questions · G5, G6, G7", "Bench", "Each question comes with a drawing of its circuit or part. Answer right and the test lamp lights and a part goes on the board; then the drawing labels itself with the facts behind the answer. Fit seven parts and the rig powers up.",
+        nb >= 4 ? best("bench") + nb + " questions open" : "Opens when you reach G5", nb < 4) +
+      tile("skip", "10 questions · G3", "Skip", "The ionosphere side on. Every right answer bends your signal off the F2 region for another hop toward a distant station; a miss dies in the D region. Each answer lights up the part of the sky it was about.",
+        ns >= 4 ? best("skip") + ns + " questions open" : "Opens when you reach G3", ns < 4) +
+      tile("shack-room", "memory palace · every section", "The Shack", "One place in a ham shack for each section: the licence on the wall for G1, the whiteboard for G5, the antenna outside for G9. Study each section in its place, walk the room in a fixed order, and find notes where questions keep beating you.",
+        nOpen + " of " + subs.length + " places open", false) +
+      "</div></div>";
+  }
   const bandClass = (gp) => gp >= CONFIRMED_P ? "qsl" : gp >= WORKED_P ? "worked" : gp >= HEARD_P ? "heard" : "";
   function gameHomeHTML() {
     const g = state.game, xp = xpTotal(g), r = rankOf(xp), st = streakOf(g), today = dayKey(Date.now());
@@ -3660,6 +4167,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
         '<span class="pb">' + (b ? "Best " + b.s.toLocaleString() : "No score yet") + extra + "</span></button>";
     }
     h += "</div>";
+    h += drawnTilesHTML();
     // The JS8Call station: its own section, after the existing games and without reordering them.
     if (P.js8) {
       const last = js8Last(), now = Date.now();
@@ -3754,8 +4262,10 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     const prac = cfg.signal && run.stage === "practice";
     if (run.js8) h += '<p class="eyebrow js8-title">' + esc(run.js8.title) + (cfg.signal ? (prac ? " · practice" : " · pool question") : "") + "</p>" +
       (run.js8.plain || prac ? "" : js8FrameHTML(run.queue[run.i]));
+    if (cfg.scene) h += sceneHTML();
     h += '<article class="card' + (prac ? " sig-prac" : "") + '" id="run-card">' + (prac ? sigCardHTML() : runCardHTML()) + "</article>";
-    h += '<div class="exam-nav"><span class="meta" style="margin-left:0">Keys 1–4 answer</span><span class="spacer"></span><button type="button" class="btn ghost" data-game="quit">End round</button></div>';
+    h += '<div class="exam-nav">' + (cfg.scene && run.answered ? '<button type="button" class="btn" id="scene-next" data-game="scene-next">' + (run.i + 1 >= run.n ? "Finish" : "Next") + "</button>" : "") +
+      '<span class="meta" style="margin-left:0">Keys 1–4 answer' + (cfg.scene ? " · Enter for next" : "") + '</span><span class="spacer"></span><button type="button" class="btn ghost" data-game="quit">End round</button></div>';
     return h + "</div>";
   }
   function endHTML() {
@@ -3763,7 +4273,8 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     const dp = passProb() - run.startedP;
     let h = '<div class="view"><div class="result-head"><span class="score">' + run.score.toLocaleString() + '<small> points</small></span>' +
       (run.record ? '<span class="newrec">New best</span>' : "") +
-      '<span class="lede">' + esc(run.js8 ? run.js8.title : MODES[run.mode].name) + " · " + run.right + " right, " + run.wrong + " wrong" + (run.bestCombo >= 4 ? " · best run of " + run.bestCombo + " in a row" : "") + "</span></div>";
+      '<span class="lede">' + esc(run.js8 ? run.js8.title : run.shack && run.shack.g ? "The Shack · " + run.shack.g : run.shack && run.shack.sub ? "The Shack · " + run.shack.sub : MODES[run.mode].name) + " · " + run.right + " right, " + run.wrong + " wrong" + (run.bestCombo >= 4 ? " · best run of " + run.bestCombo + " in a row" : "") + "</span></div>";
+    if (run.cfg.scene) h += sceneEndHTML();
     h += '<div class="run-end"><p class="rank-meta">+' + gained.toLocaleString() + " points · " + rankOf(xpTotal(g)).name +
       (run.mode === "daily" ? " · streak " + st + " day" + (st === 1 ? "" : "s") : "") + "</p>";
     h += '<p class="rank-meta">Chance of passing: ' + fmtPct(passProb()) + (Math.abs(dp) >= 0.001 ? " (" + (dp >= 0 ? "+" : "−") + fmtPct(Math.abs(dp)).replace("<", "") + " this round)" : "") + "</p></div>";
@@ -3774,7 +4285,10 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     } else if (run.right) {
       h += '<p class="lede">Nothing missed.</p>';
     }
-    h += run.js8
+    const sh = run.shack;
+    h += sh
+      ? '<div class="exam-nav"><button type="button" class="btn" data-game="' + (sh.walk ? "shack-walk" : sh.g ? "shack-group" : "shack-sub") + '"' + (sh.g ? ' data-g="' + sh.g + '"' : sh.sub ? ' data-sub="' + sh.sub + '"' : "") + ">" + (sh.walk ? "Walk again" : "Again, same place") + '</button><button type="button" class="btn ghost" data-game="shack-room">Back to the shack</button></div>'
+      : run.js8
       ? '<div class="exam-nav"><button type="button" class="btn" data-game="js8-again">Another ' + (run.js8.kind === "hb" ? "heartbeat" : run.js8.kind === "sig" ? "round" : "session") + '</button><button type="button" class="btn ghost" data-game="js8-back">Back to ' + ({ map: "the map", home: "the game" }[run.js8.back] || "Station Build") + "</button></div>"
       : '<div class="exam-nav"><button type="button" class="btn" data-game="' + run.mode + '">Play again</button><button type="button" class="btn ghost" data-game="home">Back to the game</button></div>';
     return h + "</div>";
@@ -3794,7 +4308,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     el.textContent = run.lastOk ? "Right." : run.cfg.stmt || run.cfg.reverse ? "Wrong." : "Wrong. The answer is: " + it.answers[it.c];
   }
   function renderGame() {
-    $("#game-body").innerHTML = !run ? (js8view === "build" ? js8BuildHTML() : js8view === "map" ? js8MapHTML() : gameHomeHTML())
+    $("#game-body").innerHTML = !run ? (shackView === "room" ? shackRoomHTML() : shackView ? shackAreaHTML(shackView) : js8view === "build" ? js8BuildHTML() : js8view === "map" ? js8MapHTML() : gameHomeHTML())
       : run.cfg.battle ? (run.done ? battleEndHTML() : battleHTML())
       : run.done ? endHTML() : runHTML();
     announceRun();
@@ -3806,10 +4320,15 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     if (cell) { battleTap(+cell.dataset.cell); return; }
     const gcell = e.target.closest("[data-group]");
     if (gcell) { $("#scope").value = gcell.dataset.group; drill = { item: null }; show("drill"); return; }
+    const sh = e.target.closest("[data-shack]");
+    if (sh && !sh.disabled && !sh.classList.contains("locked")) { shackView = sh.dataset.shack; renderGame(); window.scrollTo(0, 0); return; }
     const b = e.target.closest("[data-game]");
-    if (!b) return;
+    if (!b || b.disabled) return;
     const a = b.dataset.game;
-    if (a === "home") { stopRun(); run = null; js8view = null; renderGame(); }
+    if (a === "home") { stopRun(); run = null; js8view = null; shackView = null; renderGame(); }
+    else if (a === "bench" || a === "skip" || a === "shack-walk" || a === "shack-sub" || a === "shack-group") drawnStart(a, b);
+    else if (a === "shack-room") { stopRun(); run = null; shackView = "room"; renderGame(); window.scrollTo(0, 0); }
+    else if (a === "scene-next") advanceRun();
     else if (a.startsWith("js8-")) js8Action(a, b);
     else if (a === "quit" || a === "bs-leave") endRun();
     else if (a === "broadside" || a === "skirmish" || a === "bsdaily") startBattle(false, a);
@@ -3880,6 +4399,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     try { localStorage.setItem(LS_POOL, id); } catch (e) { /* private mode */ }
     drill = { item: null }; exam = null; listen.queue = []; listen.i = 0; learn.phase = "idle";
     stopRun(); run = null;                          // a round, and a battle, belong to the pool they started in
+    shackView = null;
     paintPoolChrome(); buildSelects(); applyPrefs(); updateReadout();
     show(view);
     if (dbNs) attachDoc();
@@ -3901,7 +4421,14 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     } else if (view === "game" && run && !run.done) {
       if (run.cfg.battle && (run.phase === "incoming" || run.phase === "repaired") && (e.key === "Enter" || e.key === " ")) { battleContinue(); e.preventDefault(); }
       else if (run.cfg.signal && run.stage === "practice" && run.pChoice !== null && (e.key === "Enter" || e.key === " ")) { sigNext(); e.preventDefault(); }
+      else if (run.cfg.scene && run.answered && (e.key === "Enter" || e.key === " ")) {
+        if (document.activeElement && document.activeElement.id === "scene-next") return;
+        advanceRun(); e.preventDefault();
+      }
       else if (!run.answered && /^[1-4]$/.test(e.key)) { answerGame(+e.key - 1); e.preventDefault(); }
+    } else if (view === "game" && !run && (e.key === "Enter" || e.key === " ")) {
+      const g = e.target.closest && e.target.closest("g[data-shack]");
+      if (g) { g.dispatchEvent(new MouseEvent("click", { bubbles: true })); e.preventDefault(); }
     } else if (view === "exam" && exam && !exam.done) {
       // ⚠ A real session lets you click the answer OR type its letter, so accept both here.
       //   Line 1780 already returns early for events inside an input, so typing "4" or "d" in the
