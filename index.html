@@ -4127,6 +4127,11 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
         ns >= 4 ? best("skip") + ns + " questions open" : "Opens when you reach G3", ns < 4) +
       tile("shack-room", "memory palace · every section", "The Shack", "One place in a ham shack for each section: the licence on the wall for G1, the whiteboard for G5, the antenna outside for G9. Study each section in its place, walk the room in a fixed order, and find notes where questions keep beating you.",
         nOpen + " of " + subs.length + " places open", false) +
+      // Exam Isle (operator 2026-12-19): a separate 3D island game, served beside the app at exam-isle/ (build_site.py).
+      // Only in the offline app; its progress is its own (it does not feed Drill), and the 3D scene needs a connection.
+      (TARGET === "pwa" ? '<a class="mode drawn" href="exam-isle/" style="text-decoration:none;color:inherit"><span class="tag">separate game · whole pool</span><b>Exam Isle</b>' +
+        "<p>A 3D island with one building per section. Answer questions to earn coins and upgrade them; storms gather over sections due for review. Set your exam date and it paces new questions to fit, with mock-exam inspections.</p>" +
+        '<span class="pb">Opens on its own page · its progress is kept apart from Drill · needs a connection</span></a>' : "") +
       "</div></div>";
   }
   const bandClass = (gp) => gp >= CONFIRMED_P ? "qsl" : gp >= WORKED_P ? "worked" : gp >= HEARD_P ? "heard" : "";

@@ -1,5 +1,5 @@
 // sw.js — keeps Element Drill on the device so it opens with no signal. Written by build_site.py.
-const CACHE = "element-drill-64e4e55d419c";
+const CACHE = "element-drill-1820296ee598";
 const AUDIO = "element-drill-audio";   // kept across builds: clips are fetched one by one as played
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./audio/heart/index.json"];
 self.addEventListener("install", (e) => {
