@@ -4562,6 +4562,9 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   state = normalize(loadLocal());
   buildPoolButtons(); paintPoolChrome(); buildSelects(); applyPrefs(); updateReadout();
   nextDrill();
+  // Coming back from Exam Isle (its "Drill" button links to ../#game): open on the Game tab, where
+  // its tile is, then drop the hash so a later reload opens on Learn as usual.
+  if (location.hash === "#game") { view = "game"; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* file: */ } }
   show(view);
   connect();
   // The offline app keeps a copy of itself on the device (sw.js, written by build_site.py).
