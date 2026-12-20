@@ -881,9 +881,16 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
   // A card is { s: stability(days), f: difficulty, d: due(ms), n, r, w, l }. ⚠ `d` stays DUE, as in
   // v1, so the merge rules and the CLI need no translation; difficulty is `f` to avoid colliding.
   function record(id, ok) {
-    const now = Date.now();
+    const c = fsrsStep(state.cards[id], ok, Date.now());
+    state.cards[id] = c;
+    touch();
+    return c;
+  }
+  // One FSRS answer at time `now`, against exam timestamp `t` (default: the open pool's). Mutates and
+  // returns `c`, or a new card when there is none. record() is this at Date.now(); the Exam Isle
+  // import is this at the time each of that game's answers was given.
+  function fsrsStep(c, ok, now, t) {
     const g = ok ? GOOD : AGAIN;
-    let c = state.cards[id];
     if (!c || c.s === undefined) {
       c = { s: fsrsInitS(g), f: fsrsInitD(g), d: 0, n: 0, r: 0, w: 0, l: 0 };
     } else {
@@ -898,10 +905,93 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     }
     c.n++; c.l = now;
     if (ok) c.r++; else c.w++;
-    c.d = now + capToExam(fsrsInterval(c.s) * 864e5, now);
-    state.cards[id] = c;
-    touch();
+    c.d = now + capToExam(fsrsInterval(c.s) * 864e5, now, t);
     return c;
+  }
+
+  // ---------- Exam Isle import (operator 2026-12-20) ----------
+  // Exam Isle (study/exam-isle/, the operator's own game) keeps a Leitner record per question:
+  // { b: box 0-5, d: due ms, r: right, w: wrong, ok: last answer right, st: teaching steps seen }.
+  // Its quiz answers are real four-option answers given at least 3 h after a question was taught,
+  // so they count as reviews exactly as Drill's own do. Its teaching steps are not answers: like
+  // Learn, they only mark a question "met". ⚠ The file has no time per answer, so each one is DATED
+  // FROM EXAM ISLE'S OWN SCHEDULE: the last from its due date (d = t + interval − 1 h, interval
+  // squeezed to half the days left before its exam date, as its grade() does), each earlier one
+  // one interval before the next, a miss 10 min before (a miss comes back 10 min later). That
+  // assumes reviews were taken when due; one taken early, in its review mode, dates too early, which
+  // overstates stability a little. Answers are replayed through fsrsStep, never written as stability.
+  const ISLE_BOX = [0, 1, 3, 7, 16, 35];
+  function isleIv(b, t, exam) {
+    let iv = ISLE_BOX[b] || 1;
+    const dl = exam ? Math.round((Date.parse(exam + "T00:00") - Date.parse(dayKey(t) + "T00:00")) / 864e5) : 30;
+    if (dl > 0) iv = Math.min(iv, Math.max(1, Math.floor(dl / 2)));
+    return iv;
+  }
+  // The answers behind one Exam Isle record, oldest first: [{ ok, t }]. `upTo` (the file's export
+  // time) bounds them, since nothing was answered after the file was written.
+  function isleAnswers(r, exam, upTo) {
+    if (!r || typeof r !== "object" || !(+r.d > 0)) return [];
+    const rr = Math.max(0, Math.min(1e4, Math.round(+r.r || 0))), w = Math.max(0, Math.min(1e4, Math.round(+r.w || 0)));
+    const n = rr + w;
+    if (!n) return [];
+    const b = Math.max(0, Math.min(5, Math.round(+r.b || 0)));
+    // Box order fixes the sequence: a miss resets to box 1 and each right adds one, so b − 1 rights
+    // follow the last miss. Rights from before it go first; several misses are taken together.
+    const after = w ? Math.min(rr, Math.max(0, b - 1)) : rr;
+    const seq = [...Array(rr - after).fill(true), ...Array(w).fill(false), ...Array(after).fill(true)];
+    const box = []; let x = 0;
+    for (const ok of seq) { x = ok ? Math.min(5, x + 1) : 1; box.push(x); }
+    const t = new Array(n), last = n - 1;
+    if (seq[last]) {
+      // Find the interval that agrees with the day the answer was given (that day sets the squeeze).
+      let tl = +r.d + 36e5 - isleIv(box[last], +r.d, exam) * 864e5;
+      for (let iv = ISLE_BOX[box[last]] || 1; iv >= 1; iv--) {
+        const c = +r.d + 36e5 - iv * 864e5;
+        if (isleIv(box[last], c, exam) === iv) { tl = c; break; }
+      }
+      t[last] = tl;
+    } else t[last] = +r.d - 6e5;
+    if (upTo && t[last] > upTo) t[last] = upTo;
+    for (let k = last - 1; k >= 0; k--) {
+      t[k] = seq[k] ? t[k + 1] - isleIv(box[k], t[k + 1], exam) * 864e5 + 36e5 : t[k + 1] - 6e5;
+      if (t[k] > t[k + 1]) t[k] = t[k + 1];
+    }
+    return seq.map((ok, k) => ({ ok, t: t[k] }));
+  }
+  // Fold an Exam Isle file's records into pool state `s` (mutated). Only answers Drill has not seen
+  // are replayed: past the count already folded in (`c.x`) AND later than the card's last answer,
+  // so importing the same file twice changes nothing and a newer Drill answer is never overwritten.
+  function isleImport(s, prog, ids, now) {
+    const out = { answers: 0, questions: 0, kept: 0, met: 0 };
+    if (!prog || typeof prog !== "object" || !prog.q || typeof prog.q !== "object") return out;
+    const exam = /^\d{4}-\d\d-\d\d$/.test(prog.exam || "") ? prog.exam : null;
+    const steps = [0, 1, 2, 3].includes(prog.learn) ? prog.learn : 3;
+    const t = examTs(s.prefs);
+    for (const id of Object.keys(prog.q)) {
+      if (!ids.has(id)) continue;
+      const r = prog.q[id], ans = isleAnswers(r, exam, now);
+      let c = s.cards[id];
+      if (!ans.length) {
+        // Taught in Exam Isle but never quizzed: "met", as a Learn recall would make it.
+        if (!c && r && Math.round(+r.st || 0) >= steps && +r.d > 0) {
+          s.lrn = s.lrn || {};
+          const m = Math.min(now, +r.d - 3 * 36e5);
+          if (!(s.lrn[id] >= m)) { s.lrn[id] = m; out.met++; }
+        }
+        continue;
+      }
+      const had = c && c.x ? c.x : 0;
+      let applied = 0;
+      ans.forEach((a, k) => {
+        if (k < had || (c && c.l && a.t <= c.l)) return;
+        c = fsrsStep(c, a.ok, a.t, t);
+        applied++;
+      });
+      if (applied) { c.x = ans.length; s.cards[id] = c; out.answers += applied; out.questions++; }
+      else if (had < ans.length) out.kept++;
+    }
+    if (out.answers || out.met) s.updated = now;
+    return out;
   }
   const isLeech = (c) => !!c && c.w >= LEECH_W;
   // How many new questions a day are needed to cover the pool before the exam. Returns null when no
@@ -1303,7 +1393,7 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
       (has ? '<button type="button" class="btn ghost" data-gist="sync">Sync now</button><button type="button" class="btn ghost" data-gist="forget">Remove from this device</button>' : "") + "</div>" +
       '<p class="status" id="gist-status">' + esc(gistStatusText()[1]) + "</p>" +
       '<div class="controls"><button type="button" class="btn ghost" data-io="export">Export progress file</button>' +
-      '<label class="btn ghost" for="import-file">Import progress file</label><input id="import-file" class="sr-only" type="file" accept=".json,application/json"></div></section>';
+      '<label class="btn ghost" for="import-file">Import progress file (Drill or Exam Isle)</label><input id="import-file" class="sr-only" type="file" accept=".json,application/json"></div></section>';
   }
   function exportFile() {
     const pools = {};
@@ -1319,6 +1409,25 @@ const FIGS = {"t-1.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAJYC
     let msg;
     try {
       const j = JSON.parse(await file.text());
+      if (j && j.app === "exam-isle" && j.prog) {
+        // An Exam Isle export: its questions belong to whichever pool holds them (General).
+        const exported = Date.parse(j.exported) || Date.now();
+        const keys = Object.keys(j.prog.q || {});
+        const p = DATA.pools.find((x) => x.q.some((row) => keys.includes(row[0])));
+        if (!p) throw new Error("no pool holds these questions");
+        const ids = new Set(p.q.map((row) => row[0]));
+        const s = p.pool === P.pool ? state : loadPool(p.pool);
+        const r = isleImport(s, j.prog, ids, Math.min(exported, Date.now()));
+        if (p.pool === P.pool) saveLocal(); else savePool(p.pool, s);
+        msg = r.answers || r.met
+          ? "Exam Isle: " + r.answers + " answer" + (r.answers === 1 ? "" : "s") + " on " + r.questions + " question" + (r.questions === 1 ? "" : "s") + " added to " + p.name + (r.met ? ", " + r.met + " more marked met" : "") +
+            (r.kept ? ". " + r.kept + " question" + (r.kept === 1 ? " has" : "s have") + " newer Drill answers and " + (r.kept === 1 ? "was" : "were") + " left as they are" : "") + "."
+          : "Nothing new from Exam Isle: every answer in that file is already here" + (r.kept ? ", or Drill has a newer one" : "") + ".";
+        gistSchedule();
+        applyPrefs(); renderAll(); renderProgress();
+        const el = $("#gist-status"); if (el) el.textContent = msg;
+        return;
+      }
       const src = j && j.pools ? j.pools : j && j.pool ? { [j.pool]: j } : null;
       if (!src) throw new Error("not a progress file");
       let n = 0;

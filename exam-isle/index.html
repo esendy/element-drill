@@ -60,10 +60,10 @@ body.quiz #hud .right,body.quiz #tide{opacity:0;pointer-events:none}
 </div>
 
 <style>
-#dock{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;z-index:5;max-width:520px;margin:0 auto;transition:transform .4s,opacity .3s}
-#bWave{min-height:60px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+#dock{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:7px;z-index:5;max-width:540px;margin:0 auto;transition:transform .4s,opacity .3s}
+#bWave{min-height:60px;font-size:19px;padding-inline:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 #bWave small{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:400;font-size:13px;opacity:.9;margin-top:2px}
-#dock .sec{min-width:64px;padding:8px 12px;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#dock .sec{min-width:60px;padding:8px 8px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #dock .sec svg{width:22px;height:22px}
 body.quiz #dock{transform:translateY(140%);opacity:0;pointer-events:none}
 #news{position:fixed;left:50%;top:calc(120px + env(safe-area-inset-top));transform:translateX(-50%);z-index:14;display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
@@ -72,8 +72,9 @@ body.quiz #dock{transform:translateY(140%);opacity:0;pointer-events:none}
 @keyframes drop{from{opacity:0;transform:translateY(-10px)}}
 </style>
 <div id="dock">
- <button class="btn pri" id="bWave">Start today's tide<small id="waveInfo"></small></button>
+ <button class="btn pri" id="bWave">Start tide<small id="waveInfo"></small></button>
  <button class="btn sec" id="bBuild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Build</button>
+ <button class="btn sec" id="bRev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Review</button>
  <button class="btn sec" id="bInsp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Inspect</button>
 </div>
 <div id="news"></div>
@@ -162,6 +163,10 @@ input[type=date]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border
  <label class="small" for="themeSel">Appearance</label>
  <select id="themeSel"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
  <div class="two"><button class="btn sec" id="bChangeDate">Change exam day</button><button class="btn sec" id="bSound">Sound on</button></div>
+ <h3 style="margin-top:16px;font-size:19px">Backup</h3>
+ <p class="small" style="margin-top:2px">Save your progress to a file, or load one to restore it or move it to another device.</p>
+ <div class="two" style="margin-top:8px"><button class="btn sec" id="bExport">Export progress</button><button class="btn sec" id="bImport">Import progress</button></div>
+ <input type="file" id="importFile" accept=".json,application/json" class="hide">
  <p class="small" id="syncState"></p>
  <button class="link" id="bReset">Reset all progress</button>
 </div></div>
@@ -181,7 +186,7 @@ html.dk .ans.dim{opacity:.4}html.dk .fig{border-color:transparent}
 .bnote{grid-column:1/-1;font-size:14px;color:var(--dim)}
 .bnote.storm{color:var(--stormT)}.bnote.dmg{color:var(--warn)}
 .bact{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.bact .btn{font-size:15px;min-height:46px;padding:8px}
+.bact .btn{font-size:15px;min-height:46px;padding:8px}.bact [data-up]{grid-column:1/-1}
 </style>
 <div class="modal hide" id="mBuild"><div class="panel">
  <div class="mhead"><h2>Build</h2><button class="x" data-close aria-label="Close">×</button></div>
@@ -189,6 +194,28 @@ html.dk .ans.dim{opacity:.4}html.dk .fig{border-color:transparent}
  <div class="bl" id="bList"></div>
 </div></div>
 
+<style>
+.rl{display:grid;gap:8px;margin-top:12px}
+.ritem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:var(--soft);color:var(--ink);min-height:56px;border:2px solid transparent}
+.ritem:hover:not(:disabled){border-color:var(--sea)}
+.ritem:disabled{opacity:.5;cursor:default}
+.ritem b{font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:17px}
+.ritem small{grid-column:1;color:var(--dim);font-size:13.5px}
+.ritem span{grid-row:1/3;grid-column:2;font-size:14px;color:var(--dim);text-align:right}
+.ritem span em{font-style:normal;color:var(--warn)}
+</style>
+<div class="modal hide" id="mReview"><div class="panel">
+ <div class="mhead"><h2>Review only</h2><button class="x" data-close aria-label="Close">×</button></div>
+ <p>Ten questions you've already learned, starting with ones that are due or that you've missed. No new questions.</p>
+ <div class="rl" id="rList"></div>
+</div></div>
+<div class="modal hide" id="mImport"><div class="panel">
+ <h2>Import progress?</h2><p id="importInfo"></p>
+ <button class="btn pri full" id="bImpMerge">Combine with my progress</button>
+ <button class="btn sec full" id="bImpReplace" style="margin-top:8px">Replace my progress</button>
+ <p class="small" style="margin-top:10px">Combine keeps whichever record is further along for each question and building. Replace makes this file your progress everywhere you play.</p>
+ <button class="link" data-close>Cancel</button>
+</div></div>
 <div class="modal hide" id="mResult"><div class="panel" id="resultBody"></div></div>
 
 <div class="modal hide" id="mConfirm"><div class="panel">
@@ -354,6 +381,23 @@ function startWave(sub,ahead){
  W={mode:"wave",sub,ahead,ids:w.ids,kinds:w.kinds,bonus:w.bonus,i:0,right:0,wrong:0,coins:0,streak:0,learnedN:0,miss:[],marks:[],requeue:new Set,lock:false,stormBefore:ORDER.filter(k=>subState(k).due).length,tideBefore:tide().done};
  openQuiz();
 }
+const reviewable=id=>{const r=rec(id);return!!r&&!learning(r)&&(r.r+r.w>0||(r.st||0)>=steps())};
+const reviewCount=k=>(k?bySub[k]:Q).reduce((n,q)=>n+reviewable(q.id),0);
+function buildReview(sub){
+ const now=Date.now(),score=id=>{const r=rec(id);return(r.d<=now?0:2)-(r.dmg?1:0)+(r.ok?1:0)+r.b*.3+Math.random()*.8};
+ return(sub?bySub[sub]:Q).map(q=>q.id).filter(reviewable).sort((a,b)=>score(a)-score(b)).slice(0,10);
+}
+function startReview(sub){
+ refreshPlan();const ids=buildReview(sub);if(!ids.length)return note("bad",`Nothing to review in ${sub?B[sub][0]:"any building"} yet. Learn a few questions first.`);
+ W={mode:"wave",review:true,sub,ids,kinds:ids.map(()=>"q"),bonus:false,i:0,right:0,wrong:0,coins:0,streak:0,learnedN:0,miss:[],marks:[],requeue:new Set,lock:false,stormBefore:ORDER.filter(k=>subState(k).due).length,tideBefore:tide().done};
+ openQuiz();
+}
+function openReview(){
+ const now=Date.now(),row=(k,name,sub)=>{const pool=k?bySub[k]:Q,n=pool.reduce((a,q)=>a+reviewable(q.id),0),d=pool.reduce((a,q)=>{const r=rec(q.id);return a+(reviewable(q.id)&&r.d<=now)},0);
+  return`<button class="ritem" data-r="${k||"all"}" ${n?"":"disabled"}><b>${esc(name)}</b><small>${esc(sub)}</small><span>${n?`${n} learned${d?`<br><em>${d} due</em>`:""}`:"None yet"}</span></button>`};
+ $("rList").innerHTML=row(null,"Everything","All subelements mixed")+ORDER.map(k=>row(k,B[k][0],`${k} ${B[k][1]}`)).join("");
+ open("mReview");
+}
 function insertCard(at,id,kind){at=Math.min(W.ids.length,at);W.ids.splice(at,0,id);W.kinds.splice(at,0,kind);W.marks.splice(at,0,undefined)}
 function startInspection(){
  const g={};for(const q of Q)(g[q.id.slice(0,3)]??=[]).push(q.id);
@@ -438,14 +482,14 @@ function finish(){
   let extra="";
   if(!w.bonus&&t.goal&&t.left===0&&!prog.plan.done){prog.plan.done=true;prog.coins+=50;const s=prog.streak;s.n=s.last===dstr(new Date(Date.now()-DAY))?s.n+1:s.last===today()?s.n:1;s.last=today();extra=`<p><b>Tide complete!</b> +50 coins. ${s.n>1?`${s.n} days in a row.`:"Come back tomorrow to start a streak."}</p>`;G.fireworks(4)}
   const up=ORDER.find(k=>canUpgrade(k).ok);
-  body=`<h2>${w.bonus?"Bonus wave done":"Wave done"}</h2><div class="big"><span class="coin"></span> +${w.coins}</div>${extra}<div class="stats">${w.right+w.wrong?`<div><strong>${w.right}</strong>right</div><div><strong>${w.wrong}</strong>stormy</div>`:""}${w.learnedN?`<div><strong>${w.learnedN}</strong>new learned</div>`:""}${w.right+w.wrong&&!w.learnedN||cleared?`<div><strong>${cleared}</strong>storms cleared</div>`:""}</div>${w.learnedN?`<p>Your new questions come back as regular 4-choice questions in a later wave.</p>`:""}${t.left?`<p>${t.left} question${t.left>1?"s":""} left in today's tide.</p>`:""}${up?`<p>You can upgrade the <b>${B[up][0]}</b> now.</p>`:""}`;
+  body=`<h2>${w.review?"Review done":w.bonus?"Bonus wave done":"Wave done"}</h2><div class="big"><span class="coin"></span> +${w.coins}</div>${extra}<div class="stats">${w.right+w.wrong?`<div><strong>${w.right}</strong>right</div><div><strong>${w.wrong}</strong>stormy</div>`:""}${w.learnedN?`<div><strong>${w.learnedN}</strong>new learned</div>`:""}${w.right+w.wrong&&!w.learnedN||cleared?`<div><strong>${cleared}</strong>storms cleared</div>`:""}</div>${w.learnedN?`<p>Your new questions come back as regular 4-choice questions in a later wave.</p>`:""}${t.left?`<p>${t.left} question${t.left>1?"s":""} left in today's tide.</p>`:""}${up?`<p>You can upgrade the <b>${B[up][0]}</b> now.</p>`:""}`;
  }
  const seenM=[...new Set(w.miss)];
  if(seenM.length)body+=`<h3 style="margin-top:14px">Review these</h3>`+seenM.map(id=>`<div class="miss"><b>${esc(byId[id].q)}</b><span>${esc(byId[id].a[byId[id].c])}</span></div>`).join("");
- const ah=w.mode==="wave"&&!w.sub&&canAhead();
- body+=`<div class="two"><button class="btn sec" data-close>Back to island</button><button class="btn pri" id="bMore">${w.mode==="insp"?"Inspect again":ah?"Learn ahead":"Next wave"}</button></div>${ah?`<button class="link" id="bWeak">Review my weakest questions instead</button>`:""}`;
+ const ah=w.mode==="wave"&&!w.sub&&!w.review&&canAhead();
+ body+=`<div class="two"><button class="btn sec" data-close>Back to island</button><button class="btn pri" id="bMore">${w.mode==="insp"?"Inspect again":w.review?"Review more":ah?"Learn ahead":"Next wave"}</button></div>${ah?`<button class="link" id="bWeak">Review my weakest questions instead</button>`:""}`;
  $("resultBody").innerHTML=body;open("mResult");
- $("bMore").onclick=()=>w.mode==="insp"?startInspection():startWave(w.sub,ah);if(ah)$("bWeak").onclick=()=>startWave();
+ $("bMore").onclick=()=>w.mode==="insp"?startInspection():w.review?startReview(w.sub):startWave(w.sub,ah);if(ah)$("bWeak").onclick=()=>startWave();
  save();renderHud();news.forEach(n=>note(...n));
 }
 
@@ -466,7 +510,7 @@ function renderBuild(focus){
   return `<div class="bitem${k===focus?" focus":""}" id="bi${k}"><div><h3>${B[k][0]}</h3><div class="sub">${k} ${esc(B[k][1])}</div></div><div class="lv" aria-label="Level ${L} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=L?"on":""}"></i>`).join("")}</div>
   <div class="mbar" title="Learned"><i style="width:${s.m*100}%"></i>${L<5?`<u style="left:${REQ[nx]*100}%"></u>`:""}</div>
   <div class="bnote">${s.l} of ${s.t} learned${L<5?`. Level ${nx} needs ${Math.round(REQ[nx]*100)}% and ${COST[nx]} coins.`:". Fully built."}</div>${state}
-  <div class="bact"><button class="btn sec" data-study="${k}">Study ${k}</button><button class="btn pri" data-up="${k}" ${c.ok?"":"disabled"}>${c.ok?`Upgrade for ${COST[nx]}`:esc(c.why)}</button></div></div>`}).join("");
+  <div class="bact"><button class="btn sec" data-study="${k}">Study ${k}</button><button class="btn sec" data-rev="${k}" ${reviewCount(k)?"":"disabled"}>Review ${k}</button><button class="btn pri" data-up="${k}" ${c.ok?"":"disabled"}>${c.ok?`Upgrade for ${COST[nx]}`:esc(c.why)}</button></div></div>`}).join("");
  if(focus)requestAnimationFrame(()=>$("bi"+focus)?.scrollIntoView({block:"center"}));
 }
 
@@ -486,9 +530,9 @@ function renderHud(){
  $("tideT").textContent=t.goal&&!t.left?"Tide complete":"Today's tide";
  const room=Math.max(0,p.newT-p.newDone),due=Q.filter(q=>{const r=rec(q.id);return r&&r.d<=Date.now()}).length;
  const ahead=canAhead();
- $("bWave").firstChild.textContent=t.left?(t.done?"Keep going":"Start today's tide"):ahead?"Learn ahead":"Bonus wave";
+ $("bWave").firstChild.textContent=t.left?(t.done?"Keep going":"Start tide"):ahead?"Learn ahead":"Bonus wave";
  const pw=t.left||ahead?buildWave(null,ahead):null;
- $("waveInfo").textContent=pw?(pw.nNew&&pw.nRev?`Next wave: ${pw.nNew} new, ${pw.nRev} review`:pw.nNew?`Next wave: ${pw.nNew} new to learn`:`Next wave: ${pw.nRev} to review`):"Shore up your weakest questions";
+ $("waveInfo").textContent=pw?(pw.nNew&&pw.nRev?`${pw.nNew} new, ${pw.nRev} review`:pw.nNew?`${pw.nNew} new to learn`:`${pw.nRev} to review`):"Your weakest questions";
 }
 function open(id){closeModals();$(id).classList.remove("hide")}
 function closeModals(){document.querySelectorAll(".modal").forEach(m=>m.classList.add("hide"))}
@@ -530,10 +574,51 @@ function sfx(k){
 /* ---------- events ---------- */
 $("bWave").onclick=()=>{ac();startWave(null,canAhead())};
 $("bInsp").onclick=()=>{ac();startInspection()};
+$("bRev").onclick=openReview;
+$("rList").onclick=e=>{const b=e.target.closest("[data-r]");if(b&&!b.disabled){ac();startReview(b.dataset.r==="all"?null:b.dataset.r)}};
 $("bBuild").onclick=()=>{renderBuild();open("mBuild")};
 $("bCoins").onclick=()=>{renderBuild();open("mBuild")};
 $("bExam").onclick=()=>prog.exam?openPlan():openSetup();
 $("bChangeDate").onclick=openSetup;
+/* ---------- export and import ---------- */
+function exportData(){return JSON.stringify({app:"exam-isle",version:1,exported:new Date().toISOString(),prog},null,1)}
+async function exportProgress(){
+ const name=`exam-isle-progress-${today()}.json`,data=exportData();
+ try{const d=await window.claude?.use?.("downloads");if(d){await d.save({filename:name,data});note("good","Progress exported.");return}}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.message||e)))return}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);note("good","Progress exported.")}
+ catch(e){try{await navigator.clipboard.writeText(data);note("good","Couldn't save a file here, so your progress was copied to the clipboard instead.")}catch(_){note("bad","Couldn't export here. Try again from a browser.")}}
+}
+const num=(v,lo,hi)=>{v=Math.round(+v||0);return Math.min(hi,Math.max(lo,v))};
+function cleanProg(p){
+ const o=blank();if(!p||typeof p!=="object"||typeof p.q!=="object")return null;
+ for(const id in p.q){if(!byId[id])continue;const r=p.q[id]||{},c={b:num(r.b,0,5),d:+r.d||0,r:num(r.r,0,1e5),w:num(r.w,0,1e5),ok:r.ok?1:0};if(r.st!=null)c.st=num(r.st,0,3);if(r.dmg)c.dmg=1;o.q[id]=c}
+ o.coins=num(p.coins,0,1e7);for(const k of ORDER){const l=num(p.lv?.[k],0,5);if(l)o.lv[k]=l;if(p.dmg?.[k])o.dmg[k]=+p.dmg[k]||0}
+ o.exam=/^\d{4}-\d\d-\d\d$/.test(p.exam||"")?p.exam:null;o.examT=+p.examT||0;
+ const pl=p.plan||{};o.plan=/^\d{4}-\d\d-\d\d$/.test(pl.day||"")?{day:pl.day,newT:num(pl.newT,0,423),newDone:num(pl.newDone,0,1e4),revDone:num(pl.revDone,0,1e4),dueStart:num(pl.dueStart,0,1e4),done:!!pl.done}:{};
+ o.streak={n:num(p.streak?.n,0,1e4),last:/^\d{4}-\d\d-\d\d$/.test(p.streak?.last||"")?p.streak.last:""};
+ o.insp={run:num(p.insp?.run,0,1e4),best:num(p.insp?.best,0,35)};
+ o.sound=p.sound!==false;o.learn=[0,1,2,3].includes(p.learn)?p.learn:3;o.theme=["auto","light","dark"].includes(p.theme)?p.theme:"auto";o.saved=+p.saved||0;
+ return o;
+}
+let pendingImport=null;
+$("bExport").onclick=exportProgress;
+$("bImport").onclick=()=>{$("importFile").value="";$("importFile").click()};
+$("importFile").onchange=async e=>{
+ const f=e.target.files?.[0];if(!f)return;let p=null;
+ try{const j=JSON.parse(await f.text());p=cleanProg(j?.app==="exam-isle"?j.prog:j)}catch(_){}
+ if(!p){note("bad","That file isn't an Exam Isle progress file.");return}
+ pendingImport=p;const n=Object.keys(p.q).length,l=Object.values(p.q).filter(r=>r.ok).length,lv=ORDER.reduce((a,k)=>a+(p.lv[k]||0),0);
+ $("importInfo").textContent=`This file has ${n} questions seen, ${l} answered correctly, ${lv} building level${lv===1?"":"s"} and ${p.coins} coins${p.saved?`, last saved ${new Date(p.saved).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`:""}.`;
+ open("mImport");
+};
+function applyImport(replace){
+ const p=pendingImport;if(!p)return;pendingImport=null;const now=Date.now();
+ if(replace){prog=Object.assign(blank(),p);prog.resetT=now}else prog=Object.assign(blank(),merge(prog,p));
+ save();applyTheme();weather();refreshPlan(true);G.sync();renderHud();closeModals();if(cloudDoc){clearTimeout(pushT);push()}
+ note("good",replace?"Progress replaced from your file.":"Progress combined with your file.");if(!prog.exam)openSetup();
+}
+$("bImpMerge").onclick=()=>applyImport(false);
+$("bImpReplace").onclick=()=>applyImport(true);
 $("learnSel").onchange=e=>{prog.learn=+e.target.value;save();renderHud()};
 $("themeSel").onchange=e=>{prog.theme=e.target.value;save();applyTheme()};
 function applyTheme(){const t=prog?.theme||"auto",r=document.documentElement,sys=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.classList.toggle("dk",t==="dark"||(t==="auto"&&sys))}
@@ -548,7 +633,7 @@ $("bSetDate").onclick=()=>{const v=$("examDate").value;if(!v||daysTo(v)<0)return
 $("answers").onclick=e=>{const b=e.target.closest(".ans");if(b)pick(+b.dataset.k)};
 $("bNext").onclick=advance;
 $("bQuit").onclick=()=>{if(!W)return;if(W.right+W.wrong>0&&W.mode==="wave")return finish();W=null;document.body.classList.remove("quiz");G.inset(false);G.home();renderHud()};
-$("bList").onclick=e=>{const s=e.target.closest("[data-study]"),u=e.target.closest("[data-up]");if(s){ac();startWave(s.dataset.study)}if(u&&!u.disabled)upgrade(u.dataset.up)};
+$("bList").onclick=e=>{const s=e.target.closest("[data-study]"),u=e.target.closest("[data-up]"),rv=e.target.closest("[data-rev]");if(rv&&!rv.disabled){ac();startReview(rv.dataset.rev)}if(s){ac();startWave(s.dataset.study)}if(u&&!u.disabled)upgrade(u.dataset.up)};
 document.addEventListener("click",e=>{if(e.target.closest("[data-close]")||(e.target.classList.contains("modal")&&e.target.id!=="mSetup")){closeModals();if(!W)G.home()}});
 addEventListener("keydown",e=>{if(!W)return;const k="1234".indexOf(e.key);if(k>=0&&!W.lock)pick(k);else if((e.key==="Enter"||e.key===" ")&&!$("bNext").classList.contains("hide")){e.preventDefault();advance()}});
 
